@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -59,6 +60,8 @@ fun SettingsScreen(boorus: List<Booru>, settings: SettingsStore, onBack: () -> U
 private fun SettingsContent(boorus: List<Booru>, settings: SettingsStore, contentPadding: PaddingValues) {
     val booruId by settings.booruId.collectAsStateWithLifecycle()
     val ratings by settings.ratings.collectAsStateWithLifecycle()
+    val booru = boorus.firstOrNull { it.id == booruId } ?: boorus.first()
+    val credentials by remember(booru.id) { settings.credentialsFlow(booru.id) }.collectAsStateWithLifecycle()
 
     Column(
         verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -72,5 +75,11 @@ private fun SettingsContent(boorus: List<Booru>, settings: SettingsStore, conten
     ) {
         SourceSection(boorus = boorus, selectedId = booruId, onSelect = settings::setBooru)
         RatingSection(selected = ratings, onChange = settings::setRatings)
+        AccountSection(
+            booru = booru,
+            credentials = credentials,
+            onSignIn = { settings.signIn(booru.id, it) },
+            onSignOut = { settings.signOut(booru.id) },
+        )
     }
 }
