@@ -1,13 +1,16 @@
 package app.kyoku.booru.danbooru
 
 import app.kyoku.booru.Booru
+import app.kyoku.booru.Credentials
 import app.kyoku.booru.Note
 import app.kyoku.booru.Post
 import app.kyoku.booru.PostOrder
 import app.kyoku.booru.PostQuery
+import app.kyoku.booru.Social
 import app.kyoku.booru.Tag
 import app.kyoku.booru.TagCategory
 import app.kyoku.booru.TagProfile
+import app.kyoku.booru.TagSuggestion
 import app.kyoku.http.HttpStatusException
 import app.kyoku.http.fetchJson
 import kotlinx.coroutines.async
@@ -22,9 +25,14 @@ import java.io.IOException
 
 class Danbooru(
     private val httpClient: OkHttpClient,
+    private val credentials: () -> Credentials? = { null },
     private val baseUrl: HttpUrl = DEFAULT_URL.toHttpUrl(),
 ) : Booru {
+    override val id = "danbooru"
     override val name = "Danbooru"
+    override val social: Social? = null
+
+    override suspend fun suggestTags(prefix: String): List<TagSuggestion> = emptyList()
 
     override suspend fun posts(query: PostQuery, page: Int): List<Post> {
         val tags = listOf(query.tags, orderTagOf(query.order)).filter(String::isNotBlank).joinToString(" ")
