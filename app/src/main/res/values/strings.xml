@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Kyoku</string>
-    <string name="search_hint">Search tags</string>
-    <string name="no_posts">No posts found</string>
+    <string name="search_hint">Search Danbooru</string>
+    <string name="clear">Clear</string>
+    <string name="back">Back</string>
     <string name="retry">Retry</string>
     <string name="load_failed">Could not load posts</string>
-    <string name="back">Back</string>
+    <string name="no_posts">Nothing here yet</string>
+    <string name="no_posts_hint">Try other tags or another sort order.</string>
     <string name="video">Video</string>
+    <string name="gif">GIF</string>
 
-    <string name="order_newest">New</string>
+    <string name="order_newest">Latest</string>
     <string name="order_popular">Popular</string>
 
     <string name="category_artist">Artist</string>
@@ -23,17 +26,19 @@
     <string name="rating_explicit">Explicit</string>
 
     <string name="details">Details</string>
-    <string name="open_in_browser">Open in browser</string>
+    <string name="open_in_browser">Open</string>
     <string name="share">Share</string>
-    <string name="open_source">Open source</string>
+    <string name="open_source">Source</string>
     <string name="untitled_post">Post #%1$d</string>
-    <string name="original_work">Original</string>
+    <string name="original_work">Original work</string>
+    <string name="post_number">#%1$d</string>
+    <string name="score">Score</string>
     <string name="favorites">Favorites</string>
-    <string name="points">Points</string>
     <string name="upvoted">%1$d%% upvoted</string>
-    <string name="has_children">This post has children</string>
-    <string name="has_parent">This post has a parent</string>
+    <string name="has_children">This post has child posts</string>
+    <string name="has_parent">This post has a parent post</string>
     <string name="view">View</string>
+    <string name="tags">Tags</string>
     <string name="information">Information</string>
     <string name="info_id">ID</string>
     <string name="info_rating">Rating</string>
@@ -45,13 +50,9 @@
     <string name="file_description">%1$s · %2$s</string>
 
     <string name="translations_boxes">Translations: tap to read</string>
-    <string name="translations_inline">Translations: shown on image</string>
+    <string name="translations_inline">Translations: on image</string>
     <string name="translations_hidden">Translations: hidden</string>
 
-    <plurals name="tag_count">
-        <item quantity="one">%1$d tag</item>
-        <item quantity="other">%1$d tags</item>
-    </plurals>
     <plurals name="post_count">
         <item quantity="one">%1$s post</item>
         <item quantity="other">%1$s posts</item>
