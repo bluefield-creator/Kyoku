@@ -7,10 +7,12 @@ import app.kyoku.booru.Note
 import app.kyoku.booru.Post
 import app.kyoku.booru.PostOrder
 import app.kyoku.booru.PostQuery
+import app.kyoku.booru.Rating
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -23,7 +25,11 @@ data class FeedState(
     val error: IOException? = null,
 )
 
-class FeedViewModel(private val booru: Booru, initialQuery: PostQuery) : ViewModel() {
+class FeedViewModel(
+    private val booru: Booru,
+    initialQuery: PostQuery,
+    ratings: StateFlow<Set<Rating>>,
+) : ViewModel() {
     private val mutableState = MutableStateFlow(FeedState(initialQuery))
     val state: StateFlow<FeedState> = mutableState.asStateFlow()
 
@@ -33,6 +39,9 @@ class FeedViewModel(private val booru: Booru, initialQuery: PostQuery) : ViewMod
 
     init {
         loadMore()
+        viewModelScope.launch {
+            ratings.drop(1).collect { reload(state.value.query.copy(ratings = it)) }
+        }
     }
 
     fun search(tags: String) = reload(state.value.query.copy(tags = tags.trim()))

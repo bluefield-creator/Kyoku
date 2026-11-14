@@ -25,6 +25,7 @@ import app.kyoku.booru.Tag
 import app.kyoku.feed.FeedViewModel
 import app.kyoku.search.SearchScreen
 import app.kyoku.tag.TagScreen
+import app.kyoku.store.SettingsStore
 import app.kyoku.tag.TagViewModel
 
 private const val TRANSITION_MILLIS = 320
@@ -39,11 +40,14 @@ private fun sharedAxis(forward: Boolean): ContentTransform {
 fun KyokuNavigation(services: KyokuServices) {
     val booruId by services.settings.booruId.collectAsStateWithLifecycle()
     val booru = services.boorus.firstOrNull { it.id == booruId } ?: services.boorus.first()
-    key(booru.id) { BooruNavigation(booru) }
+    key(booru.id) { BooruNavigation(booru, services.settings) }
 }
 
 @Composable
-private fun BooruNavigation(booru: Booru) {
+private fun BooruNavigation(booru: Booru, settings: SettingsStore) {
+    val feedViewModel = { query: String ->
+        FeedViewModel(booru, PostQuery(query, ratings = settings.ratings.value), settings.ratings)
+    }
     val backStack = rememberNavBackStack(SearchRoute())
     val back: () -> Unit = { backStack.removeLastOrNull() }
     val openTag: (Tag) -> Unit = { backStack.add(routeFor(it)) }
@@ -64,7 +68,7 @@ private fun BooruNavigation(booru: Booru) {
         entryProvider = entryProvider {
             entry<SearchRoute> { route ->
                 SearchScreen(
-                    viewModel = viewModel { FeedViewModel(booru, PostQuery(route.query)) },
+                    viewModel = viewModel { feedViewModel(route.query) },
                     onBack = back.takeIf { backStack.indexOf(route) > 0 },
                     onOpenTag = openTag,
                     onOpenQuery = openQuery,
@@ -72,7 +76,7 @@ private fun BooruNavigation(booru: Booru) {
             }
             entry<TagRoute> { route ->
                 TagScreen(
-                    feedViewModel = viewModel { FeedViewModel(booru, PostQuery(route.name)) },
+                    feedViewModel = viewModel { feedViewModel(route.name) },
                     tagViewModel = viewModel { TagViewModel(booru, route.tag) },
                     onBack = back,
                     onOpenTag = openTag,
