@@ -117,6 +117,7 @@ fun PostFeed(
                 PostViewer(
                     posts = state.posts,
                     booruId = viewModel.booruId,
+                    social = viewModel.socialController,
                     initialPage = viewerPage,
                     onPageChange = { viewerPage = it },
                     loadNotes = viewModel::notes,

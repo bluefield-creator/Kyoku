@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import app.kyoku.R
 import app.kyoku.booru.Post
 import app.kyoku.booru.TagCategory
+import app.kyoku.booru.Vote
 import java.util.Locale
 
 private val ChromeContent = Color.White
@@ -59,6 +60,7 @@ fun ViewerChrome(
     post: Post,
     noteMode: NoteMode,
     onNoteModeChange: () -> Unit,
+    social: SocialActions?,
     onSave: () -> Unit,
     onShowDetails: () -> Unit,
     onBack: () -> Unit,
@@ -70,7 +72,7 @@ fun ViewerChrome(
             exit = fadeOut() + slideOutVertically { -it / 2 },
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
-            ViewerTopBar(post = post, onBack = onBack)
+            ViewerTopBar(post = post, noteMode = noteMode, onNoteModeChange = onNoteModeChange, onBack = onBack)
         }
         AnimatedVisibility(
             visible = visible,
@@ -80,8 +82,7 @@ fun ViewerChrome(
         ) {
             ViewerToolbar(
                 post = post,
-                noteMode = noteMode,
-                onNoteModeChange = onNoteModeChange,
+                social = social,
                 onSave = onSave,
                 onShowDetails = onShowDetails,
             )
@@ -90,7 +91,7 @@ fun ViewerChrome(
 }
 
 @Composable
-private fun ViewerTopBar(post: Post, onBack: () -> Unit) {
+private fun ViewerTopBar(post: Post, noteMode: NoteMode, onNoteModeChange: () -> Unit, onBack: () -> Unit) {
     val artists = post.tagsIn(TagCategory.Artist)
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -99,12 +100,12 @@ private fun ViewerTopBar(post: Post, onBack: () -> Unit) {
             .fillMaxWidth()
             .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent)))
             .statusBarsPadding()
-            .padding(start = 8.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
+            .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 20.dp),
     ) {
         IconButton(onClick = onBack) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), tint = ChromeContent)
         }
-        Column {
+        Column(Modifier.weight(1f)) {
             Text(
                 text = artists.joinToString(", ") { it.displayName }.ifEmpty { stringResource(R.string.untitled_post, post.id) },
                 style = MaterialTheme.typography.titleMedium,
@@ -118,14 +119,28 @@ private fun ViewerTopBar(post: Post, onBack: () -> Unit) {
                 color = ChromeContent.copy(alpha = 0.7f),
             )
         }
+        if (post.hasNotes) {
+            FilledIconToggleButton(
+                checked = noteMode != NoteMode.Hidden,
+                onCheckedChange = { onNoteModeChange() },
+                colors = IconButtonDefaults.filledIconToggleButtonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = ChromeContent,
+                ),
+            ) {
+                Icon(
+                    imageVector = if (noteMode == NoteMode.Inline) Icons.Rounded.Subtitles else Icons.Rounded.Translate,
+                    contentDescription = stringResource(noteMode.label),
+                )
+            }
+        }
     }
 }
 
 @Composable
 private fun ViewerToolbar(
     post: Post,
-    noteMode: NoteMode,
-    onNoteModeChange: () -> Unit,
+    social: SocialActions?,
     onSave: () -> Unit,
     onShowDetails: () -> Unit,
 ) {
@@ -143,9 +158,23 @@ private fun ViewerToolbar(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
         ) {
-            Stat(Icons.Rounded.ArrowUpward, format.format(post.score), stringResource(R.string.score), Color.White)
-            post.favorites?.let {
-                Stat(Icons.Rounded.Favorite, format.format(it), stringResource(R.string.favorites), MaterialTheme.colorScheme.tertiary)
+            if (social == null) {
+                Stat(Icons.Rounded.ArrowUpward, format.format(post.score), stringResource(R.string.score), Color.White)
+                post.favorites?.let {
+                    Stat(Icons.Rounded.Favorite, format.format(it), stringResource(R.string.favorites), MaterialTheme.colorScheme.tertiary)
+                }
+            } else {
+                val state = social.state
+                FavoriteToggle(
+                    favorited = state?.current?.favorited == true,
+                    count = post.favorites?.let { format.format(it + (state?.favoritesDelta ?: 0)) },
+                    onToggle = social.onToggleFavorite,
+                )
+                VoteControls(
+                    score = format.format(post.score + (state?.scoreDelta ?: 0)),
+                    vote = state?.current?.vote ?: Vote.None,
+                    onVote = social.onVote,
+                )
             }
             VerticalDivider(
                 color = ChromeContent.copy(alpha = 0.2f),
@@ -153,21 +182,6 @@ private fun ViewerToolbar(
                     .padding(horizontal = 6.dp)
                     .height(24.dp),
             )
-            if (post.hasNotes) {
-                FilledIconToggleButton(
-                    checked = noteMode != NoteMode.Hidden,
-                    onCheckedChange = { onNoteModeChange() },
-                    colors = IconButtonDefaults.filledIconToggleButtonColors(
-                        containerColor = Color.Transparent,
-                        contentColor = ChromeContent,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = if (noteMode == NoteMode.Inline) Icons.Rounded.Subtitles else Icons.Rounded.Translate,
-                        contentDescription = stringResource(noteMode.label),
-                    )
-                }
-            }
             IconButton(onClick = onSave) {
                 Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.save))
             }

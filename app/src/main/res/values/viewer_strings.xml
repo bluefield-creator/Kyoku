@@ -3,4 +3,9 @@
     <string name="save">Save</string>
     <string name="saving_to_pictures">Saving to Pictures/Kyoku</string>
     <string name="storage_permission_denied">Allow storage access to save images</string>
+    <string name="favorite">Favorite</string>
+    <string name="upvote">Upvote</string>
+    <string name="downvote">Downvote</string>
+    <string name="sign_in_to_interact">Sign in from Settings to favorite and vote</string>
+    <string name="social_failed">Could not update. Try again.</string>
 </resources>

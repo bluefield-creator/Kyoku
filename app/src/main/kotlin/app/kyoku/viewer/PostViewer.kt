@@ -49,6 +49,7 @@ private val ToolbarClearance = 76.dp
 fun PostViewer(
     posts: List<Post>,
     booruId: String,
+    social: SocialController?,
     initialPage: Int,
     onPageChange: (Int) -> Unit,
     loadNotes: suspend (Post) -> List<Note>,
@@ -67,7 +68,9 @@ fun PostViewer(
     val currentPost = posts[pagerState.currentPage.coerceIn(posts.indices)]
     val currentOnPageChange by rememberUpdatedState(onPageChange)
     val messages = rememberViewerMessages()
-    val savePost = rememberSavePost(booruId) { messages.show(it, inSheet = detailsVisible) }
+    val showMessage: (String) -> Unit = { messages.show(it, inSheet = detailsVisible) }
+    val savePost = rememberSavePost(booruId, showMessage)
+    val socialActions = social?.let { rememberSocialActions(it, currentPost, showMessage) }
     val chromeShown = chromeVisible && !dragState.isDragging
     val snackbarLift by animateDpAsState(if (chromeShown) ToolbarClearance else 0.dp)
 
@@ -123,6 +126,7 @@ fun PostViewer(
             post = currentPost,
             noteMode = noteMode,
             onNoteModeChange = { noteMode = noteMode.next() },
+            social = socialActions,
             onSave = { savePost(currentPost) },
             onShowDetails = { detailsVisible = true },
             onBack = onClose,

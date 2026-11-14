@@ -10,6 +10,7 @@ import app.kyoku.booru.PostOrder
 import app.kyoku.booru.PostQuery
 import app.kyoku.booru.Rating
 import app.kyoku.booru.Social
+import app.kyoku.viewer.SocialController
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -44,6 +45,7 @@ class FeedViewModel(
     val signedIn: StateFlow<Boolean> = credentials
         .map { it != null }
         .stateIn(viewModelScope, SharingStarted.Eagerly, credentials.value != null)
+    val socialController: SocialController? = social?.let { SocialController(it, signedIn, viewModelScope) }
 
     private val notesByPost = mutableMapOf<Long, List<Note>>()
     private var nextPage = 1
