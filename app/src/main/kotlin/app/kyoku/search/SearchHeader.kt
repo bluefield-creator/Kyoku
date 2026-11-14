@@ -1,10 +1,12 @@
 package app.kyoku.search
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,16 +33,14 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.IntOffset
@@ -53,23 +53,20 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchHeader(
-    query: String,
+    field: SearchFieldState,
     order: PostOrder,
+    bookmark: Bookmark,
     scrollBehavior: TopAppBarScrollBehavior,
+    onTextChange: (String) -> Unit,
     onSearch: (String) -> Unit,
+    onToggleBookmark: () -> Unit,
     onOrderChange: (PostOrder) -> Unit,
     onBack: (() -> Unit)?,
     onOpenSettings: (() -> Unit)?,
     booruName: String,
     modifier: Modifier = Modifier,
 ) {
-    var text by rememberSaveable(query) { mutableStateOf(query) }
-    val focusManager = LocalFocusManager.current
     val background = MaterialTheme.colorScheme.background
-    val submit = {
-        onSearch(text)
-        focusManager.clearFocus()
-    }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -87,38 +84,63 @@ fun SearchHeader(
             .statusBarsPadding()
             .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 14.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.onGloballyPositioned {
+                field.anchorBottom = (it.positionInRoot().y + it.size.height).roundToInt()
+            },
+        ) {
             if (onBack != null) {
-                FilledTonalIconButton(onClick = onBack) {
+                FilledTonalIconButton(onClick = onBack, modifier = Modifier.padding(end = 8.dp)) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
                 }
             }
             TextField(
-                value = text,
-                onValueChange = { text = it },
+                value = field.value,
+                onValueChange = { value ->
+                    val textChanged = value.text != field.text
+                    field.value = value
+                    if (textChanged) onTextChange(value.text)
+                },
                 singleLine = true,
                 shape = CircleShape,
                 placeholder = { Text(stringResource(R.string.search_hint, booruName)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 trailingIcon = {
-                    AnimatedVisibility(text.isNotEmpty(), enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
-                        IconButton(onClick = { text = "" }) {
+                    AnimatedVisibility(field.text.isNotEmpty(), enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
+                        IconButton(onClick = {
+                            field.replace("")
+                            onTextChange("")
+                        }) {
                             Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear))
                         }
                     }
                 },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { submit() }),
+                keyboardActions = KeyboardActions(onSearch = { onSearch(field.text) }),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
                 ),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .onFocusChanged { field.isFocused = it.hasFocus },
             )
+            AnimatedVisibility(
+                bookmark.isAvailable,
+                enter = fadeIn() + scaleIn() + expandHorizontally(),
+                exit = fadeOut() + scaleOut() + shrinkHorizontally(),
+            ) {
+                BookmarkToggle(
+                    isSaved = bookmark.isSaved,
+                    onToggle = onToggleBookmark,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
             if (onOpenSettings != null) {
-                FilledTonalIconButton(onClick = onOpenSettings) {
+                FilledTonalIconButton(onClick = onOpenSettings, modifier = Modifier.padding(start = 8.dp)) {
                     Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.settings))
                 }
             }

@@ -24,6 +24,7 @@ import app.kyoku.booru.PostQuery
 import app.kyoku.booru.Tag
 import app.kyoku.feed.FeedViewModel
 import app.kyoku.search.SearchScreen
+import app.kyoku.search.SearchSuggestionsViewModel
 import app.kyoku.settings.SettingsScreen
 import app.kyoku.tag.TagScreen
 import app.kyoku.tag.TagViewModel
@@ -76,6 +77,9 @@ private fun BooruNavigation(booru: Booru, services: KyokuServices) {
             entry<SearchRoute> { route ->
                 SearchScreen(
                     viewModel = viewModel { feedViewModel(route.query) },
+                    suggestions = viewModel {
+                        SearchSuggestionsViewModel(booru, services.history, services.savedSearches, route.query)
+                    },
                     onBack = back.takeIf { backStack.indexOf(route) > 0 },
                     onOpenTag = openTag,
                     onOpenQuery = openQuery,
