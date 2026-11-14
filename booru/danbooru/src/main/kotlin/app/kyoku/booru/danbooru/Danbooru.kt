@@ -29,7 +29,7 @@ class Danbooru(
     override val name = "Danbooru"
     override val social: Social? = null
 
-    override suspend fun suggestTags(prefix: String): List<TagSuggestion> = emptyList()
+    override suspend fun suggestTags(prefix: String): List<TagSuggestion> = api.suggestTags(prefix)
 
     override suspend fun posts(query: PostQuery, page: Int): List<Post> {
         val tags = listOf(query.tags, ratingFilterOf(query.ratings), orderTagOf(query.order))
