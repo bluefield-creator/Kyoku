@@ -1,8 +1,11 @@
 package app.kyoku
 
 import android.app.Application
-import app.kyoku.booru.Booru
 import app.kyoku.booru.danbooru.Danbooru
+import app.kyoku.booru.gelbooru.Gelbooru
+import app.kyoku.store.SavedSearches
+import app.kyoku.store.SearchHistory
+import app.kyoku.store.SettingsStore
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -19,7 +22,18 @@ class KyokuApp : Application(), SingletonImageLoader.Factory {
             .build()
     }
 
-    val booru: Booru by lazy { Danbooru(httpClient) }
+    val services: KyokuServices by lazy {
+        val settings = SettingsStore(this)
+        KyokuServices(
+            boorus = listOf(
+                Danbooru(httpClient, credentials = { settings.credentials(DANBOORU_ID) }),
+                Gelbooru(httpClient, credentials = { settings.credentials(GELBOORU_ID) }),
+            ),
+            settings = settings,
+            history = SearchHistory(this),
+            savedSearches = SavedSearches(this),
+        )
+    }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader.Builder(context)
@@ -30,5 +44,7 @@ class KyokuApp : Application(), SingletonImageLoader.Factory {
     private companion object {
         const val USER_AGENT = "Kyoku/${BuildConfig.VERSION_NAME}"
         const val CROSSFADE_MILLIS = 120
+        const val DANBOORU_ID = "danbooru"
+        const val GELBOORU_ID = "gelbooru"
     }
 }

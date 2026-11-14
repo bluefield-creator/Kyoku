@@ -11,10 +11,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val booru = (application as KyokuApp).booru
+        val services = (application as KyokuApp).services
         setContent {
             KyokuTheme {
-                KyokuNavigation(booru)
+                KyokuNavigation(services)
             }
         }
     }

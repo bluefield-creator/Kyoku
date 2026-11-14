@@ -9,12 +9,16 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import app.kyoku.KyokuServices
 import app.kyoku.booru.Booru
 import app.kyoku.booru.PostQuery
 import app.kyoku.booru.Tag
@@ -32,7 +36,14 @@ private fun sharedAxis(forward: Boolean): ContentTransform {
 }
 
 @Composable
-fun KyokuNavigation(booru: Booru) {
+fun KyokuNavigation(services: KyokuServices) {
+    val booruId by services.settings.booruId.collectAsStateWithLifecycle()
+    val booru = services.boorus.firstOrNull { it.id == booruId } ?: services.boorus.first()
+    key(booru.id) { BooruNavigation(booru) }
+}
+
+@Composable
+private fun BooruNavigation(booru: Booru) {
     val backStack = rememberNavBackStack(SearchRoute())
     val back: () -> Unit = { backStack.removeLastOrNull() }
     val openTag: (Tag) -> Unit = { backStack.add(routeFor(it)) }
