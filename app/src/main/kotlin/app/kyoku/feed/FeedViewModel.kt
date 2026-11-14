@@ -1,9 +1,12 @@
-package app.kyoku.browse
+package app.kyoku.feed
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.kyoku.booru.Booru
+import app.kyoku.booru.Note
 import app.kyoku.booru.Post
+import app.kyoku.booru.PostOrder
+import app.kyoku.booru.PostQuery
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,18 +15,19 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 
-data class BrowseState(
-    val query: String = "",
+data class FeedState(
+    val query: PostQuery,
     val posts: List<Post> = emptyList(),
     val isLoading: Boolean = false,
     val endReached: Boolean = false,
     val error: IOException? = null,
 )
 
-class BrowseViewModel(private val booru: Booru) : ViewModel() {
-    private val mutableState = MutableStateFlow(BrowseState())
-    val state: StateFlow<BrowseState> = mutableState.asStateFlow()
+class FeedViewModel(private val booru: Booru, initialQuery: PostQuery) : ViewModel() {
+    private val mutableState = MutableStateFlow(FeedState(initialQuery))
+    val state: StateFlow<FeedState> = mutableState.asStateFlow()
 
+    private val notesByPost = mutableMapOf<Long, List<Note>>()
     private var nextPage = 1
     private var loadJob: Job? = null
 
@@ -31,11 +35,10 @@ class BrowseViewModel(private val booru: Booru) : ViewModel() {
         loadMore()
     }
 
-    fun search(query: String) {
-        loadJob?.cancel()
-        nextPage = 1
-        mutableState.value = BrowseState(query = query.trim())
-        loadMore()
+    fun search(tags: String) = reload(state.value.query.copy(tags = tags.trim()))
+
+    fun order(order: PostOrder) {
+        if (order != state.value.query.order) reload(state.value.query.copy(order = order))
     }
 
     fun loadMore() {
@@ -57,5 +60,21 @@ class BrowseViewModel(private val booru: Booru) : ViewModel() {
                 mutableState.update { it.copy(isLoading = false, error = error) }
             }
         }
+    }
+
+    suspend fun notes(post: Post): List<Note> {
+        notesByPost[post.id]?.let { return it }
+        return try {
+            booru.notes(post).also { notesByPost[post.id] = it }
+        } catch (error: IOException) {
+            emptyList()
+        }
+    }
+
+    private fun reload(query: PostQuery) {
+        loadJob?.cancel()
+        nextPage = 1
+        mutableState.value = FeedState(query)
+        loadMore()
     }
 }
