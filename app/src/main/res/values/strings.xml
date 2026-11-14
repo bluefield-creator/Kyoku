@@ -5,7 +5,55 @@
     <string name="no_posts">No posts found</string>
     <string name="retry">Retry</string>
     <string name="load_failed">Could not load posts</string>
-    <string name="close">Close</string>
+    <string name="back">Back</string>
     <string name="video">Video</string>
-    <string name="score">Score %1$d</string>
+
+    <string name="order_newest">New</string>
+    <string name="order_popular">Popular</string>
+
+    <string name="category_artist">Artist</string>
+    <string name="category_copyright">Copyright</string>
+    <string name="category_character">Character</string>
+    <string name="category_general">General</string>
+    <string name="category_meta">Meta</string>
+
+    <string name="rating_general">General</string>
+    <string name="rating_sensitive">Sensitive</string>
+    <string name="rating_questionable">Questionable</string>
+    <string name="rating_explicit">Explicit</string>
+
+    <string name="details">Details</string>
+    <string name="open_in_browser">Open in browser</string>
+    <string name="share">Share</string>
+    <string name="open_source">Open source</string>
+    <string name="untitled_post">Post #%1$d</string>
+    <string name="original_work">Original</string>
+    <string name="favorites">Favorites</string>
+    <string name="points">Points</string>
+    <string name="upvoted">%1$d%% upvoted</string>
+    <string name="has_children">This post has children</string>
+    <string name="has_parent">This post has a parent</string>
+    <string name="view">View</string>
+    <string name="information">Information</string>
+    <string name="info_id">ID</string>
+    <string name="info_rating">Rating</string>
+    <string name="info_size">Size</string>
+    <string name="info_file">File</string>
+    <string name="info_uploaded">Uploaded</string>
+    <string name="info_source">Source</string>
+    <string name="dimensions">%1$d × %2$d</string>
+    <string name="file_description">%1$s · %2$s</string>
+
+    <string name="translations_boxes">Translations: tap to read</string>
+    <string name="translations_inline">Translations: shown on image</string>
+    <string name="translations_hidden">Translations: hidden</string>
+
+    <plurals name="tag_count">
+        <item quantity="one">%1$d tag</item>
+        <item quantity="other">%1$d tags</item>
+    </plurals>
+    <plurals name="post_count">
+        <item quantity="one">%1$s post</item>
+        <item quantity="other">%1$s posts</item>
+    </plurals>
 </resources>
