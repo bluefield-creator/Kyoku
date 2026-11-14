@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -58,6 +59,8 @@ fun SearchHeader(
     onSearch: (String) -> Unit,
     onOrderChange: (PostOrder) -> Unit,
     onBack: (() -> Unit)?,
+    onOpenSettings: (() -> Unit)?,
+    booruName: String,
     modifier: Modifier = Modifier,
 ) {
     var text by rememberSaveable(query) { mutableStateOf(query) }
@@ -95,7 +98,7 @@ fun SearchHeader(
                 onValueChange = { text = it },
                 singleLine = true,
                 shape = CircleShape,
-                placeholder = { Text(stringResource(R.string.search_hint)) },
+                placeholder = { Text(stringResource(R.string.search_hint, booruName)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 trailingIcon = {
                     AnimatedVisibility(text.isNotEmpty(), enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
@@ -114,6 +117,11 @@ fun SearchHeader(
                 ),
                 modifier = Modifier.weight(1f),
             )
+            if (onOpenSettings != null) {
+                FilledTonalIconButton(onClick = onOpenSettings) {
+                    Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.settings))
+                }
+            }
         }
         SortChips(order = order, onOrderChange = onOrderChange, modifier = Modifier.padding(start = 4.dp))
     }

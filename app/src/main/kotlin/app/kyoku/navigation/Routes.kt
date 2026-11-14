@@ -9,6 +9,9 @@ import kotlinx.serialization.Serializable
 data class SearchRoute(val query: String = "") : NavKey
 
 @Serializable
+data object SettingsRoute : NavKey
+
+@Serializable
 data class TagRoute(val name: String, val category: TagCategory) : NavKey {
     val tag: Tag
         get() = Tag(name, category)

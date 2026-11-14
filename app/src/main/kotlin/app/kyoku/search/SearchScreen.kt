@@ -21,6 +21,8 @@ fun SearchScreen(
     onBack: (() -> Unit)?,
     onOpenTag: (Tag) -> Unit,
     onOpenQuery: (String) -> Unit,
+    onOpenSettings: (() -> Unit)?,
+    booruName: String,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val gridState = rememberLazyStaggeredGridState()
@@ -53,6 +55,8 @@ fun SearchScreen(
                     scrollToTop()
                 },
                 onBack = onBack,
+                onOpenSettings = onOpenSettings,
+                booruName = booruName,
             )
         },
     )

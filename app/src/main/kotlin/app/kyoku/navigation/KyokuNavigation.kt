@@ -24,8 +24,8 @@ import app.kyoku.booru.PostQuery
 import app.kyoku.booru.Tag
 import app.kyoku.feed.FeedViewModel
 import app.kyoku.search.SearchScreen
+import app.kyoku.settings.SettingsScreen
 import app.kyoku.tag.TagScreen
-import app.kyoku.store.SettingsStore
 import app.kyoku.tag.TagViewModel
 
 private const val TRANSITION_MILLIS = 320
@@ -40,11 +40,12 @@ private fun sharedAxis(forward: Boolean): ContentTransform {
 fun KyokuNavigation(services: KyokuServices) {
     val booruId by services.settings.booruId.collectAsStateWithLifecycle()
     val booru = services.boorus.firstOrNull { it.id == booruId } ?: services.boorus.first()
-    key(booru.id) { BooruNavigation(booru, services.settings) }
+    key(booru.id) { BooruNavigation(booru, services) }
 }
 
 @Composable
-private fun BooruNavigation(booru: Booru, settings: SettingsStore) {
+private fun BooruNavigation(booru: Booru, services: KyokuServices) {
+    val settings = services.settings
     val feedViewModel = { query: String ->
         FeedViewModel(
             booru = booru,
@@ -57,6 +58,7 @@ private fun BooruNavigation(booru: Booru, settings: SettingsStore) {
     val back: () -> Unit = { backStack.removeLastOrNull() }
     val openTag: (Tag) -> Unit = { backStack.add(routeFor(it)) }
     val openQuery: (String) -> Unit = { backStack.add(SearchRoute(it)) }
+    val openSettings: () -> Unit = { backStack.add(SettingsRoute) }
 
     NavDisplay(
         backStack = backStack,
@@ -77,6 +79,8 @@ private fun BooruNavigation(booru: Booru, settings: SettingsStore) {
                     onBack = back.takeIf { backStack.indexOf(route) > 0 },
                     onOpenTag = openTag,
                     onOpenQuery = openQuery,
+                    onOpenSettings = openSettings.takeIf { backStack.indexOf(route) == 0 },
+                    booruName = booru.name,
                 )
             }
             entry<TagRoute> { route ->
@@ -87,6 +91,9 @@ private fun BooruNavigation(booru: Booru, settings: SettingsStore) {
                     onOpenTag = openTag,
                     onOpenQuery = openQuery,
                 )
+            }
+            entry<SettingsRoute> {
+                SettingsScreen(onBack = back)
             }
         },
     )
