@@ -12,6 +12,7 @@ import app.kyoku.booru.TagSuggestion
 import app.kyoku.http.HttpStatusException
 import app.kyoku.http.fetchJson
 import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.builtins.ListSerializer
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -28,7 +29,16 @@ class Gelbooru(
 
     private val categories = GelbooruTagCategories(this::tagsNamed)
 
-    override suspend fun suggestTags(prefix: String): List<TagSuggestion> = emptyList()
+    override suspend fun suggestTags(prefix: String): List<TagSuggestion> {
+        val term = prefix.trim()
+        if (term.isEmpty()) return emptyList()
+        return fetch(ListSerializer(GelbooruSuggestion.serializer())) {
+            addQueryParameter("page", "autocomplete2")
+            addQueryParameter("term", term)
+            addQueryParameter("type", "tag_query")
+            addQueryParameter("limit", SUGGESTION_LIMIT.toString())
+        }.map(GelbooruSuggestion::toSuggestion)
+    }
 
     override suspend fun notes(post: Post): List<Note> = emptyList()
 
@@ -90,6 +100,7 @@ class Gelbooru(
     private companion object {
         const val DEFAULT_URL = "https://gelbooru.com"
         const val PAGE_SIZE = 40
+        const val SUGGESTION_LIMIT = 10
         const val HTTP_UNAUTHORIZED = 401
         const val CREDENTIALS_REQUIRED =
             "Gelbooru needs a valid API key and user id. Add or check your Gelbooru credentials in Settings."
