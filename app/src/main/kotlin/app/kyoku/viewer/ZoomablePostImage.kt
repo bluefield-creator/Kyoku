@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
@@ -25,11 +27,15 @@ private const val MAX_ZOOM = 6f
 @Composable
 fun ZoomablePostImage(
     post: Post,
-    notes: List<Note>,
     noteMode: NoteMode,
+    loadNotes: suspend (Post) -> List<Note>,
     onTap: () -> Unit,
     modifier: Modifier = Modifier,
+    imageModifier: Modifier = Modifier,
 ) {
+    val notes by produceState(emptyList(), post.id) {
+        if (post.hasNotes) value = loadNotes(post)
+    }
     val zoomableState = rememberZoomableState(ZoomSpec(maxZoomFactor = MAX_ZOOM))
     LaunchedEffect(zoomableState, post.aspectRatio) {
         zoomableState.setContentLocation(
@@ -39,9 +45,11 @@ fun ZoomablePostImage(
 
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier.zoomable(zoomableState, onClick = { onTap() }),
+        modifier = modifier
+            .fillMaxSize()
+            .zoomable(zoomableState, onClick = { onTap() }),
     ) {
-        Box(Modifier.aspectRatio(post.aspectRatio)) {
+        Box(imageModifier.aspectRatio(post.aspectRatio)) {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
                     .data(post.sampleUrl)
