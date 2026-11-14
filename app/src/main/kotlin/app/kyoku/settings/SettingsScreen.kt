@@ -81,5 +81,6 @@ private fun SettingsContent(boorus: List<Booru>, settings: SettingsStore, conten
             onSignIn = { settings.signIn(booru.id, it) },
             onSignOut = { settings.signOut(booru.id) },
         )
+        AboutSection(booruName = booru.name)
     }
 }

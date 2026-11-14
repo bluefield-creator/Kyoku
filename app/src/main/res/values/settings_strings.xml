@@ -20,4 +20,8 @@
     <string name="account_social_hint">Signing in enables favorites and votes.</string>
     <string name="account_key_required_title">API key required</string>
     <string name="account_key_required_body">%1$s needs an API key and user ID to load posts. Without them it rejects every request.</string>
+
+    <string name="settings_about">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_source">Browsing %1$s</string>
 </resources>
