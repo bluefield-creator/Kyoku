@@ -20,6 +20,10 @@ object KyokuColors {
     val Frost = Color(0xFFF4F8FD)
     val Ice = Color(0xFFDCE9F9)
     val Ink = Color(0xFF0B2A4A)
+    val Coral = Color(0xFFF2A7A7)
+    val Lilac = Color(0xFFCDB0F5)
+    val Mint = Color(0xFF9FDDBB)
+    val Amber = Color(0xFFF2D196)
 }
 
 internal val DarkColors = darkColorScheme(
