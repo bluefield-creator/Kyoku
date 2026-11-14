@@ -1,22 +1,21 @@
 package app.kyoku.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.remember
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun KyokuTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val colors = if (darkTheme) DarkColors else LightColors
-    val gradients = remember(colors) { kyokuGradients(colors.background) }
-    CompositionLocalProvider(LocalKyokuGradients provides gradients) {
-        MaterialTheme(colorScheme = colors, shapes = KyokuShapes, content = content)
+    CompositionLocalProvider(LocalTagColors provides if (darkTheme) DarkTagColors else LightTagColors) {
+        MaterialExpressiveTheme(
+            colorScheme = if (darkTheme) DarkColors else LightColors,
+            motionScheme = MotionScheme.expressive(),
+            typography = KyokuTypography,
+            content = content,
+        )
     }
-}
-
-object KyokuTheme {
-    val gradients: KyokuGradients
-        @Composable @ReadOnlyComposable get() = LocalKyokuGradients.current
 }
