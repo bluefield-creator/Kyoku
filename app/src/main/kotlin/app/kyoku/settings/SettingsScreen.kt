@@ -20,10 +20,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kyoku.R
 import app.kyoku.booru.Booru
 import app.kyoku.store.SettingsStore
@@ -55,6 +57,8 @@ fun SettingsScreen(boorus: List<Booru>, settings: SettingsStore, onBack: () -> U
 
 @Composable
 private fun SettingsContent(boorus: List<Booru>, settings: SettingsStore, contentPadding: PaddingValues) {
+    val booruId by settings.booruId.collectAsStateWithLifecycle()
+
     Column(
         verticalArrangement = Arrangement.spacedBy(24.dp),
         modifier = Modifier
@@ -65,5 +69,6 @@ private fun SettingsContent(boorus: List<Booru>, settings: SettingsStore, conten
             .padding(contentPadding)
             .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
     ) {
+        SourceSection(boorus = boorus, selectedId = booruId, onSelect = settings::setBooru)
     }
 }
