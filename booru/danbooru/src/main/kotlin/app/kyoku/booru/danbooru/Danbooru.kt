@@ -20,10 +20,10 @@ import okhttp3.OkHttpClient
 
 class Danbooru(
     httpClient: OkHttpClient,
-    private val credentials: () -> Credentials? = { null },
+    credentials: () -> Credentials? = { null },
     private val baseUrl: HttpUrl = DEFAULT_URL.toHttpUrl(),
 ) : Booru {
-    private val api = DanbooruApi(httpClient, baseUrl)
+    private val api = DanbooruApi(httpClient, credentials, baseUrl)
 
     override val id = "danbooru"
     override val name = "Danbooru"
