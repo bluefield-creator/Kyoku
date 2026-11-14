@@ -1,4 +1,4 @@
-package app.kyoku.browse
+package app.kyoku.feed
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
@@ -39,6 +40,7 @@ import coil3.request.ImageRequest
 private const val PREFETCH_DISTANCE = 24
 private const val MIN_ASPECT_RATIO = 0.5f
 private const val MAX_ASPECT_RATIO = 2f
+private const val HEADER_KEY = "header"
 
 @Composable
 fun PostGrid(
@@ -48,6 +50,7 @@ fun PostGrid(
     onPostClick: (Int) -> Unit,
     onNearEnd: () -> Unit,
     modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)? = null,
 ) {
     val nearEnd by remember(gridState) {
         derivedStateOf {
@@ -68,6 +71,9 @@ fun PostGrid(
         horizontalArrangement = Arrangement.spacedBy(3.dp),
         modifier = modifier.fillMaxSize(),
     ) {
+        if (header != null) {
+            item(key = HEADER_KEY, contentType = HEADER_KEY, span = StaggeredGridItemSpan.FullLine) { header() }
+        }
         itemsIndexed(posts, key = { _, post -> post.id }, contentType = { _, _ -> Post::class }) { index, post ->
             PostThumbnail(post, Modifier.clickable { onPostClick(index) })
         }
