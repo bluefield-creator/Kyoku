@@ -27,7 +27,7 @@ class Danbooru(
 
     override val id = "danbooru"
     override val name = "Danbooru"
-    override val social: Social? = null
+    override val social: Social = DanbooruSocial(api)
 
     override suspend fun suggestTags(prefix: String): List<TagSuggestion> = api.suggestTags(prefix)
 
