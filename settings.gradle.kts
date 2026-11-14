@@ -15,3 +15,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Kyoku"
+
+include(":lib:http")
