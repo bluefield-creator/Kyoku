@@ -93,7 +93,7 @@ private fun BooruNavigation(booru: Booru, services: KyokuServices) {
                 )
             }
             entry<SettingsRoute> {
-                SettingsScreen(onBack = back)
+                SettingsScreen(boorus = services.boorus, settings = settings, onBack = back)
             }
         },
     )
