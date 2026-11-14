@@ -5,12 +5,12 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="@color/kyoku_navy"
-        android:pathData="M36,34h10v40h-10z" />
+        android:fillColor="@color/kyoku_night"
+        android:pathData="M41,33h4a4,4 0,0 1,4 4v34a4,4 0,0 1,-4 4h-4a4,4 0,0 1,-4 -4v-34a4,4 0,0 1,4 -4z" />
     <path
-        android:fillColor="@color/kyoku_navy"
-        android:pathData="M46,50L62,34L74,34L52,56z" />
+        android:fillColor="@color/kyoku_night"
+        android:pathData="M50.5,55.5L65.2,35.6a5,5 0,0 1,4 -2h3.2a2,2 0,0 1,1.6 3.2L57.5,58.5z" />
     <path
-        android:fillColor="@color/kyoku_navy"
-        android:pathData="M52,52L74,74L62,74L46,58z" />
+        android:fillColor="@color/kyoku_night"
+        android:pathData="M52,52.5L74.2,71.6a2,2 0,0 1,-1.3 3.4h-4.6a5,5 0,0 1,-3.3 -1.3L49.5,59.5z" />
 </vector>
