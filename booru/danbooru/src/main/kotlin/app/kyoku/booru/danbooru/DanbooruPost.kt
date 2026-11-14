@@ -2,7 +2,6 @@ package app.kyoku.booru.danbooru
 
 import app.kyoku.booru.MediaKind
 import app.kyoku.booru.Post
-import app.kyoku.booru.Rating
 import app.kyoku.booru.Tag
 import app.kyoku.booru.TagCategory
 import kotlinx.serialization.SerialName
@@ -92,11 +91,4 @@ private fun mediaKindOf(extension: String): MediaKind = when (extension) {
     "mp4", "webm", "zip" -> MediaKind.Video
     "gif" -> MediaKind.Animation
     else -> MediaKind.Image
-}
-
-private fun ratingOf(code: String?): Rating = when (code) {
-    "g" -> Rating.General
-    "s" -> Rating.Sensitive
-    "q" -> Rating.Questionable
-    else -> Rating.Explicit
 }

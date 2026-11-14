@@ -32,7 +32,9 @@ class Danbooru(
     override suspend fun suggestTags(prefix: String): List<TagSuggestion> = emptyList()
 
     override suspend fun posts(query: PostQuery, page: Int): List<Post> {
-        val tags = listOf(query.tags, orderTagOf(query.order)).filter(String::isNotBlank).joinToString(" ")
+        val tags = listOf(query.tags, ratingFilterOf(query.ratings), orderTagOf(query.order))
+            .filter(String::isNotBlank)
+            .joinToString(" ")
         return api.get(
             path = "posts.json",
             deserializer = ListSerializer(DanbooruPost.serializer()),
