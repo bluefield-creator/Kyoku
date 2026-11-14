@@ -3,16 +3,21 @@ package app.kyoku.feed
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.kyoku.booru.Booru
+import app.kyoku.booru.Credentials
 import app.kyoku.booru.Note
 import app.kyoku.booru.Post
 import app.kyoku.booru.PostOrder
 import app.kyoku.booru.PostQuery
 import app.kyoku.booru.Rating
+import app.kyoku.booru.Social
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -29,9 +34,15 @@ class FeedViewModel(
     private val booru: Booru,
     initialQuery: PostQuery,
     ratings: StateFlow<Set<Rating>>,
+    credentials: StateFlow<Credentials?>,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(FeedState(initialQuery))
     val state: StateFlow<FeedState> = mutableState.asStateFlow()
+
+    val social: Social? = booru.social
+    val signedIn: StateFlow<Boolean> = credentials
+        .map { it != null }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, credentials.value != null)
 
     private val notesByPost = mutableMapOf<Long, List<Note>>()
     private var nextPage = 1

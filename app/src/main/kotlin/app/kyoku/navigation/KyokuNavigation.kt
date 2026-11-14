@@ -46,7 +46,12 @@ fun KyokuNavigation(services: KyokuServices) {
 @Composable
 private fun BooruNavigation(booru: Booru, settings: SettingsStore) {
     val feedViewModel = { query: String ->
-        FeedViewModel(booru, PostQuery(query, ratings = settings.ratings.value), settings.ratings)
+        FeedViewModel(
+            booru = booru,
+            initialQuery = PostQuery(query, ratings = settings.ratings.value),
+            ratings = settings.ratings,
+            credentials = settings.credentialsFlow(booru.id),
+        )
     }
     val backStack = rememberNavBackStack(SearchRoute())
     val back: () -> Unit = { backStack.removeLastOrNull() }
