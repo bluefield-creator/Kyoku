@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
@@ -60,6 +62,8 @@ fun ViewerChrome(
     post: Post,
     noteMode: NoteMode,
     onNoteModeChange: () -> Unit,
+    muted: Boolean,
+    onMutedChange: () -> Unit,
     social: SocialActions?,
     onSave: () -> Unit,
     onShowDetails: () -> Unit,
@@ -72,7 +76,14 @@ fun ViewerChrome(
             exit = fadeOut() + slideOutVertically { -it / 2 },
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
-            ViewerTopBar(post = post, noteMode = noteMode, onNoteModeChange = onNoteModeChange, onBack = onBack)
+            ViewerTopBar(
+                post = post,
+                noteMode = noteMode,
+                onNoteModeChange = onNoteModeChange,
+                muted = muted,
+                onMutedChange = onMutedChange,
+                onBack = onBack,
+            )
         }
         AnimatedVisibility(
             visible = visible,
@@ -91,7 +102,14 @@ fun ViewerChrome(
 }
 
 @Composable
-private fun ViewerTopBar(post: Post, noteMode: NoteMode, onNoteModeChange: () -> Unit, onBack: () -> Unit) {
+private fun ViewerTopBar(
+    post: Post,
+    noteMode: NoteMode,
+    onNoteModeChange: () -> Unit,
+    muted: Boolean,
+    onMutedChange: () -> Unit,
+    onBack: () -> Unit,
+) {
     val artists = post.tagsIn(TagCategory.Artist)
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -118,6 +136,15 @@ private fun ViewerTopBar(post: Post, noteMode: NoteMode, onNoteModeChange: () ->
                 style = MaterialTheme.typography.labelMedium,
                 color = ChromeContent.copy(alpha = 0.7f),
             )
+        }
+        if (post.isPlayableVideo) {
+            IconButton(onClick = onMutedChange) {
+                Icon(
+                    imageVector = if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                    contentDescription = stringResource(if (muted) R.string.unmute else R.string.mute),
+                    tint = ChromeContent,
+                )
+            }
         }
         if (post.hasNotes) {
             FilledIconToggleButton(

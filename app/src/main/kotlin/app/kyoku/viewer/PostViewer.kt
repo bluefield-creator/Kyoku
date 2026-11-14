@@ -64,6 +64,7 @@ fun PostViewer(
     var chromeVisible by rememberSaveable { mutableStateOf(true) }
     var detailsVisible by rememberSaveable { mutableStateOf(false) }
     var noteMode by rememberSaveable { mutableStateOf(NoteMode.Boxes) }
+    var muted by rememberSaveable { mutableStateOf(true) }
     val dragState = rememberViewerDragState(onDismiss = onClose, onReveal = { detailsVisible = true })
     val currentPost = posts[pagerState.currentPage.coerceIn(posts.indices)]
     val currentOnPageChange by rememberUpdatedState(onPageChange)
@@ -107,25 +108,39 @@ fun PostViewer(
                 },
         ) { page ->
             val post = posts[page]
-            ZoomablePostImage(
-                post = post,
-                noteMode = noteMode,
-                loadNotes = loadNotes,
-                onTap = { chromeVisible = !chromeVisible },
-                imageModifier = if (page == pagerState.currentPage) {
-                    with(sharedTransitionScope) {
-                        Modifier.sharedElement(rememberSharedContentState(PostImageKey(post.id)), visibilityScope)
-                    }
-                } else {
-                    Modifier
-                },
-            )
+            val isCurrent = page == pagerState.currentPage
+            val sharedModifier = if (isCurrent) {
+                with(sharedTransitionScope) {
+                    Modifier.sharedElement(rememberSharedContentState(PostImageKey(post.id)), visibilityScope)
+                }
+            } else {
+                Modifier
+            }
+            if (post.isPlayableVideo) {
+                PostVideo(
+                    post = post,
+                    isPlaying = isCurrent && !sharedTransitionScope.isTransitionActive,
+                    isMuted = muted,
+                    onTap = { chromeVisible = !chromeVisible },
+                    videoModifier = sharedModifier,
+                )
+            } else {
+                ZoomablePostImage(
+                    post = post,
+                    noteMode = noteMode,
+                    loadNotes = loadNotes,
+                    onTap = { chromeVisible = !chromeVisible },
+                    imageModifier = sharedModifier,
+                )
+            }
         }
         ViewerChrome(
             visible = chromeShown,
             post = currentPost,
             noteMode = noteMode,
             onNoteModeChange = { noteMode = noteMode.next() },
+            muted = muted,
+            onMutedChange = { muted = !muted },
             social = socialActions,
             onSave = { savePost(currentPost) },
             onShowDetails = { detailsVisible = true },

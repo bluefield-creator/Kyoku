@@ -3,6 +3,8 @@
     <string name="save">Save</string>
     <string name="saving_to_pictures">Saving to Pictures/Kyoku</string>
     <string name="storage_permission_denied">Allow storage access to save images</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
     <string name="favorite">Favorite</string>
     <string name="upvote">Upvote</string>
     <string name="downvote">Downvote</string>
