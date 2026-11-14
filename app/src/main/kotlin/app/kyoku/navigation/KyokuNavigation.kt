@@ -1,5 +1,13 @@
 package app.kyoku.navigation
 
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -15,6 +23,14 @@ import app.kyoku.search.SearchScreen
 import app.kyoku.tag.TagScreen
 import app.kyoku.tag.TagViewModel
 
+private const val TRANSITION_MILLIS = 320
+
+private fun sharedAxis(forward: Boolean): ContentTransform {
+    val direction = if (forward) 1 else -1
+    return (slideInHorizontally(tween(TRANSITION_MILLIS)) { direction * it / 5 } + fadeIn(tween(TRANSITION_MILLIS)))
+        .togetherWith(slideOutHorizontally(tween(TRANSITION_MILLIS)) { -direction * it / 5 } + fadeOut(tween(TRANSITION_MILLIS / 2)))
+}
+
 @Composable
 fun KyokuNavigation(booru: Booru) {
     val backStack = rememberNavBackStack(SearchRoute())
@@ -29,6 +45,11 @@ fun KyokuNavigation(booru: Booru) {
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
         ),
+        transitionSpec = { sharedAxis(forward = true) },
+        popTransitionSpec = { sharedAxis(forward = false) },
+        predictivePopTransitionSpec = {
+            fadeIn(tween(TRANSITION_MILLIS)) togetherWith scaleOut(targetScale = 0.9f) + fadeOut()
+        },
         entryProvider = entryProvider {
             entry<SearchRoute> { route ->
                 SearchScreen(
