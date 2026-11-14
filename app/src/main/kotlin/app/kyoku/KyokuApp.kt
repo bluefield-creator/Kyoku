@@ -1,6 +1,7 @@
 package app.kyoku
 
 import android.app.Application
+import android.os.Build.VERSION.SDK_INT
 import app.kyoku.booru.danbooru.Danbooru
 import app.kyoku.booru.gelbooru.Gelbooru
 import app.kyoku.store.SavedSearches
@@ -9,6 +10,8 @@ import app.kyoku.store.SettingsStore
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
+import coil3.gif.AnimatedImageDecoder
+import coil3.gif.GifDecoder
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import okhttp3.OkHttpClient
@@ -37,7 +40,10 @@ class KyokuApp : Application(), SingletonImageLoader.Factory {
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader.Builder(context)
-            .components { add(OkHttpNetworkFetcherFactory(callFactory = { httpClient })) }
+            .components {
+                add(OkHttpNetworkFetcherFactory(callFactory = { httpClient }))
+                add(if (SDK_INT >= 28) AnimatedImageDecoder.Factory() else GifDecoder.Factory())
+            }
             .crossfade(CROSSFADE_MILLIS)
             .build()
 
