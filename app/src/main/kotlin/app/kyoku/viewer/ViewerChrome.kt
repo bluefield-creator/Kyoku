@@ -1,0 +1,189 @@
+package app.kyoku.viewer
+
+import android.icu.text.CompactDecimalFormat
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.app.ShareCompat
+import app.kyoku.R
+import app.kyoku.booru.Post
+import app.kyoku.booru.TagCategory
+import java.util.Locale
+
+private val ChromeContent = Color.White
+private val ToolbarColor = Color(0xFF16171D).copy(alpha = 0.88f)
+
+@Composable
+fun ViewerChrome(
+    visible: Boolean,
+    post: Post,
+    noteMode: NoteMode,
+    onNoteModeChange: () -> Unit,
+    onShowDetails: () -> Unit,
+    onBack: () -> Unit,
+) {
+    Box(Modifier.fillMaxSize()) {
+        AnimatedVisibility(
+            visible = visible,
+            enter = fadeIn() + slideInVertically { -it / 2 },
+            exit = fadeOut() + slideOutVertically { -it / 2 },
+            modifier = Modifier.align(Alignment.TopCenter),
+        ) {
+            ViewerTopBar(post = post, onBack = onBack)
+        }
+        AnimatedVisibility(
+            visible = visible,
+            enter = fadeIn() + slideInVertically { it / 2 },
+            exit = fadeOut() + slideOutVertically { it / 2 },
+            modifier = Modifier.align(Alignment.BottomCenter),
+        ) {
+            ViewerToolbar(
+                post = post,
+                noteMode = noteMode,
+                onNoteModeChange = onNoteModeChange,
+                onShowDetails = onShowDetails,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ViewerTopBar(post: Post, onBack: () -> Unit) {
+    val artists = post.tagsIn(TagCategory.Artist)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent)))
+            .statusBarsPadding()
+            .padding(start = 8.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
+    ) {
+        IconButton(onClick = onBack) {
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), tint = ChromeContent)
+        }
+        Column {
+            Text(
+                text = artists.joinToString(", ") { it.displayName }.ifEmpty { stringResource(R.string.untitled_post, post.id) },
+                style = MaterialTheme.typography.titleMedium,
+                color = ChromeContent,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = stringResource(R.string.post_number, post.id),
+                style = MaterialTheme.typography.labelMedium,
+                color = ChromeContent.copy(alpha = 0.7f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ViewerToolbar(
+    post: Post,
+    noteMode: NoteMode,
+    onNoteModeChange: () -> Unit,
+    onShowDetails: () -> Unit,
+) {
+    val context = LocalContext.current
+    val format = remember { CompactDecimalFormat.getInstance(Locale.getDefault(), CompactDecimalFormat.CompactStyle.SHORT) }
+    Surface(
+        shape = CircleShape,
+        color = ToolbarColor,
+        contentColor = ChromeContent,
+        shadowElevation = 6.dp,
+        modifier = Modifier
+            .navigationBarsPadding()
+            .padding(bottom = 16.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+        ) {
+            Stat(Icons.Rounded.ArrowUpward, format.format(post.score), stringResource(R.string.score), Color.White)
+            Stat(Icons.Rounded.Favorite, format.format(post.favorites), stringResource(R.string.favorites), MaterialTheme.colorScheme.tertiary)
+            VerticalDivider(
+                color = ChromeContent.copy(alpha = 0.2f),
+                modifier = Modifier
+                    .padding(horizontal = 6.dp)
+                    .height(24.dp),
+            )
+            if (post.hasNotes) {
+                FilledIconToggleButton(
+                    checked = noteMode != NoteMode.Hidden,
+                    onCheckedChange = { onNoteModeChange() },
+                    colors = IconButtonDefaults.filledIconToggleButtonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = ChromeContent,
+                    ),
+                ) {
+                    Icon(
+                        imageVector = if (noteMode == NoteMode.Inline) Icons.Rounded.Subtitles else Icons.Rounded.Translate,
+                        contentDescription = stringResource(noteMode.label),
+                    )
+                }
+            }
+            IconButton(onClick = { ShareCompat.IntentBuilder(context).setType("text/plain").setText(post.pageUrl).startChooser() }) {
+                Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.share))
+            }
+            IconButton(onClick = onShowDetails) {
+                Icon(Icons.Rounded.Info, contentDescription = stringResource(R.string.details))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Stat(icon: ImageVector, value: String, description: String, tint: Color) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.padding(horizontal = 8.dp),
+    ) {
+        Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(18.dp))
+        Text(value, style = MaterialTheme.typography.labelLarge)
+    }
+}
