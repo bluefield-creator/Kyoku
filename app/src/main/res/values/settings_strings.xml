@@ -5,4 +5,19 @@
     <string name="settings_content">Content</string>
     <string name="settings_content_hint">Choose which ratings feeds show.</string>
     <string name="settings_content_last">At least one rating has to stay on.</string>
+
+    <string name="settings_account">Account</string>
+    <string name="account_username">Username</string>
+    <string name="account_user_id">User ID</string>
+    <string name="account_api_key">API key</string>
+    <string name="account_show_key">Show API key</string>
+    <string name="account_hide_key">Hide API key</string>
+    <string name="account_sign_in">Sign in</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_signed_in">Signed in</string>
+    <string name="account_key_help_danbooru">Open your profile, then API keys, and create or copy a key.</string>
+    <string name="account_key_help_gelbooru">Open Account, Options, then API access credentials to find your user ID and key.</string>
+    <string name="account_social_hint">Signing in enables favorites and votes.</string>
+    <string name="account_key_required_title">API key required</string>
+    <string name="account_key_required_body">%1$s needs an API key and user ID to load posts. Without them it rejects every request.</string>
 </resources>
