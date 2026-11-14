@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RichTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
@@ -23,6 +25,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.fromHtml
@@ -30,9 +34,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.kyoku.booru.Note
-import app.kyoku.ui.theme.KyokuColors
-import app.kyoku.ui.theme.Square
 import kotlinx.coroutines.launch
+
+private val NoteShape = RoundedCornerShape(6.dp)
 
 @Composable
 fun NoteLayer(notes: List<Note>, imageWidth: Int, imageHeight: Int, mode: NoteMode, modifier: Modifier = Modifier) {
@@ -57,10 +61,11 @@ private fun NoteBox(note: Note, inline: Boolean, modifier: Modifier = Modifier) 
     val text = remember(note.body) { AnnotatedString.fromHtml(note.body) }
     val tooltipState = rememberTooltipState(isPersistent = true)
     val scope = rememberCoroutineScope()
+    val accent = MaterialTheme.colorScheme.primary
 
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { RichTooltip(shape = Square) { Text(text) } },
+        tooltip = { RichTooltip { Text(text) } },
         state = tooltipState,
         enableUserInput = false,
         modifier = modifier,
@@ -68,14 +73,15 @@ private fun NoteBox(note: Note, inline: Boolean, modifier: Modifier = Modifier) 
         Box(
             Modifier
                 .fillMaxSize()
-                .background(if (inline) KyokuColors.Mist.copy(alpha = 0.94f) else KyokuColors.Cornflower.copy(alpha = 0.16f))
-                .border(1.dp, KyokuColors.Cornflower.copy(alpha = 0.85f))
+                .clip(NoteShape)
+                .background(if (inline) Color.White.copy(alpha = 0.95f) else accent.copy(alpha = 0.18f))
+                .border(1.5.dp, if (inline) accent else Color.White.copy(alpha = 0.85f), NoteShape)
                 .clickable { scope.launch { tooltipState.show() } },
         ) {
             if (inline) {
                 BasicText(
                     text = text,
-                    style = TextStyle(color = KyokuColors.Navy, textAlign = TextAlign.Center),
+                    style = TextStyle(color = Color.Black, textAlign = TextAlign.Center),
                     autoSize = TextAutoSize.StepBased(minFontSize = 5.sp, maxFontSize = 18.sp),
                     modifier = Modifier
                         .align(Alignment.Center)
