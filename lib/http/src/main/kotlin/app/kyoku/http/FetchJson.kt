@@ -12,8 +12,8 @@ import okhttp3.coroutines.executeAsync
 
 suspend fun <T> OkHttpClient.fetchJson(url: HttpUrl, json: Json, deserializer: DeserializationStrategy<T>): T =
     newCall(Request(url)).executeAsync().use { response ->
-        if (!response.isSuccessful) throw HttpStatusException(response.code)
         val body = withContext(Dispatchers.IO) { response.body.string() }
+        if (!response.isSuccessful) throw HttpStatusException(response.code, body)
         try {
             json.decodeFromString(deserializer, body)
         } catch (error: SerializationException) {
