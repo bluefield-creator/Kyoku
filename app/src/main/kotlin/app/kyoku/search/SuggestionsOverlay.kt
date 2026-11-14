@@ -2,6 +2,7 @@ package app.kyoku.search
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -84,6 +85,7 @@ private fun PanelLayer(onDismiss: () -> Unit, content: @Composable () -> Unit) {
             shadowElevation = 6.dp,
             modifier = Modifier
                 .fillMaxWidth()
+                .animateContentSize(tween(ENTER_MILLIS))
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             content = content,
         )
