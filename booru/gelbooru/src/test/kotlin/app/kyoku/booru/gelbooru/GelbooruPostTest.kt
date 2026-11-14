@@ -61,7 +61,9 @@ class GelbooruPostTest {
             post.tags,
         )
         assertEquals(12, post.score)
-        assertEquals(0, post.upvotes + post.downvotes + post.favorites)
+        assertEquals(0, post.upvotes + post.downvotes)
+        assertNull(post.favorites)
+        assertNull(post.fileSize)
         assertEquals(Instant.parse("2026-11-14T20:03:09Z"), post.createdAt)
         assertEquals("https://example.com/a", post.source)
         assertNull(post.parentId)

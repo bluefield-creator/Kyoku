@@ -144,7 +144,9 @@ private fun ViewerToolbar(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
         ) {
             Stat(Icons.Rounded.ArrowUpward, format.format(post.score), stringResource(R.string.score), Color.White)
-            Stat(Icons.Rounded.Favorite, format.format(post.favorites), stringResource(R.string.favorites), MaterialTheme.colorScheme.tertiary)
+            post.favorites?.let {
+                Stat(Icons.Rounded.Favorite, format.format(it), stringResource(R.string.favorites), MaterialTheme.colorScheme.tertiary)
+            }
             VerticalDivider(
                 color = ChromeContent.copy(alpha = 0.2f),
                 modifier = Modifier

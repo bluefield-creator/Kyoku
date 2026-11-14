@@ -108,7 +108,7 @@ private fun StatPills(post: Post) {
     val votes = post.upvotes + post.downvotes
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         StatPill(Icons.Rounded.ArrowUpward, numbers.format(post.score), MaterialTheme.colorScheme.primary)
-        StatPill(Icons.Rounded.Favorite, numbers.format(post.favorites), MaterialTheme.colorScheme.tertiary)
+        post.favorites?.let { StatPill(Icons.Rounded.Favorite, numbers.format(it), MaterialTheme.colorScheme.tertiary) }
         if (votes > 0) {
             StatPill(Icons.Rounded.ThumbUp, stringResource(R.string.upvoted, post.upvotes * 100 / votes), MaterialTheme.colorScheme.secondary)
         }
@@ -243,9 +243,10 @@ private fun PostInformation(post: Post) {
         InformationRow(stringResource(R.string.info_id), post.id.toString())
         InformationRow(stringResource(R.string.info_rating), stringResource(post.rating.label))
         InformationRow(stringResource(R.string.info_size), stringResource(R.string.dimensions, post.width, post.height))
+        val extension = post.fileExtension.uppercase()
         InformationRow(
             stringResource(R.string.info_file),
-            stringResource(R.string.file_description, post.fileExtension.uppercase(), Formatter.formatShortFileSize(context, post.fileSize)),
+            post.fileSize?.let { stringResource(R.string.file_description, extension, Formatter.formatShortFileSize(context, it)) } ?: extension,
         )
         post.createdAt?.let {
             InformationRow(
