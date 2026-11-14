@@ -1,24 +1,34 @@
 package app.kyoku.search
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,24 +36,25 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.kyoku.R
 import app.kyoku.booru.PostOrder
-import app.kyoku.feed.OrderToggle
-import app.kyoku.ui.SquareIconButton
-import app.kyoku.ui.theme.KyokuTheme
-import app.kyoku.ui.theme.Square
+import app.kyoku.feed.SortChips
+import kotlin.math.roundToInt
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchHeader(
     query: String,
     order: PostOrder,
-    isLoading: Boolean,
+    scrollBehavior: TopAppBarScrollBehavior,
     onSearch: (String) -> Unit,
     onOrderChange: (PostOrder) -> Unit,
     onBack: (() -> Unit)?,
@@ -51,63 +62,59 @@ fun SearchHeader(
 ) {
     var text by rememberSaveable(query) { mutableStateOf(query) }
     val focusManager = LocalFocusManager.current
-    val colors = MaterialTheme.colorScheme
+    val background = MaterialTheme.colorScheme.background
+    val submit = {
+        onSearch(text)
+        focusManager.clearFocus()
+    }
 
     Column(
-        modifier
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = modifier
             .fillMaxWidth()
-            .background(KyokuTheme.gradients.header)
-            .statusBarsPadding()
-            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 16.dp),
-    ) {
-        if (onBack == null) {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    brush = KyokuTheme.gradients.accent,
-                    fontWeight = FontWeight.Black,
+            .onSizeChanged { scrollBehavior.state.heightOffsetLimit = -it.height.toFloat() }
+            .offset { IntOffset(0, scrollBehavior.state.heightOffset.roundToInt()) }
+            .background(
+                Brush.verticalGradient(
+                    0f to background,
+                    0.8f to background.copy(alpha = 0.94f),
+                    1f to background.copy(alpha = 0f),
                 ),
-                modifier = Modifier.padding(bottom = 8.dp),
             )
-        }
+            .statusBarsPadding()
+            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 14.dp),
+    ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
-                SquareIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), onBack)
+                FilledTonalIconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
+                }
             }
             TextField(
                 value = text,
                 onValueChange = { text = it },
                 singleLine = true,
-                shape = Square,
+                shape = CircleShape,
                 placeholder = { Text(stringResource(R.string.search_hint)) },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                trailingIcon = {
+                    AnimatedVisibility(text.isNotEmpty(), enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
+                        IconButton(onClick = { text = "" }) {
+                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear))
+                        }
+                    }
+                },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(
-                    onSearch = {
-                        onSearch(text)
-                        focusManager.clearFocus()
-                    },
-                ),
+                keyboardActions = KeyboardActions(onSearch = { submit() }),
                 colors = TextFieldDefaults.colors(
-                    focusedContainerColor = colors.surfaceContainerHigh,
-                    unfocusedContainerColor = colors.surfaceContainer,
-                    focusedIndicatorColor = colors.primary,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
-                    focusedLeadingIconColor = colors.primary,
                 ),
                 modifier = Modifier.weight(1f),
             )
         }
-        OrderToggle(order = order, onOrderChange = onOrderChange, modifier = Modifier.padding(top = 8.dp))
-        if (isLoading) {
-            LinearProgressIndicator(
-                color = colors.primary,
-                trackColor = Color.Transparent,
-                modifier = Modifier
-                    .padding(top = 8.dp)
-                    .fillMaxWidth()
-                    .height(2.dp),
-            )
-        }
+        SortChips(order = order, onOrderChange = onOrderChange, modifier = Modifier.padding(start = 4.dp))
     }
 }
