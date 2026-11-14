@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="kyoku_navy">#FF0D1520</color>
-    <color name="kyoku_cornflower">#FF7FB2F0</color>
-    <color name="kyoku_periwinkle">#FF9DA8F5</color>
+    <color name="kyoku_night">#FF0D0E12</color>
+    <color name="kyoku_day">#FFF7F7FB</color>
+    <color name="kyoku_periwinkle">#FFA8B8FF</color>
+    <color name="kyoku_blush">#FFFFB1C8</color>
 </resources>
