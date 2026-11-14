@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_source">Source</string>
+
+    <string name="settings_content">Content</string>
+    <string name="settings_content_hint">Choose which ratings feeds show.</string>
+    <string name="settings_content_last">At least one rating has to stay on.</string>
 </resources>

@@ -58,6 +58,7 @@ fun SettingsScreen(boorus: List<Booru>, settings: SettingsStore, onBack: () -> U
 @Composable
 private fun SettingsContent(boorus: List<Booru>, settings: SettingsStore, contentPadding: PaddingValues) {
     val booruId by settings.booruId.collectAsStateWithLifecycle()
+    val ratings by settings.ratings.collectAsStateWithLifecycle()
 
     Column(
         verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -70,5 +71,6 @@ private fun SettingsContent(boorus: List<Booru>, settings: SettingsStore, conten
             .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
     ) {
         SourceSection(boorus = boorus, selectedId = booruId, onSelect = settings::setBooru)
+        RatingSection(selected = ratings, onChange = settings::setRatings)
     }
 }
