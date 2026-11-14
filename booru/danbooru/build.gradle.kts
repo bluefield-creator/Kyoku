@@ -19,6 +19,7 @@ kotlin {
 dependencies {
     api(projects.booru.api)
     implementation(projects.lib.http)
+    implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(kotlin("test"))
 }
