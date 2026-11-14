@@ -52,6 +52,8 @@ android {
 
 dependencies {
     implementation(projects.booru.danbooru)
+    implementation(projects.booru.gelbooru)
+    implementation(projects.lib.store)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
