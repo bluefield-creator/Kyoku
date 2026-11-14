@@ -37,6 +37,7 @@ fun SearchShelves(
                     query = query,
                     onSearch = { onSearch(query) },
                     onRemove = { onRemoveRecent(query) },
+                    modifier = Modifier.animateItem(),
                 )
             }
         }
