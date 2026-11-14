@@ -2,6 +2,7 @@ package app.kyoku.viewer
 
 import android.text.format.DateUtils
 import android.text.format.Formatter
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.OpenInBrowser
@@ -55,6 +57,7 @@ import java.text.NumberFormat
 @Composable
 fun PostDetails(
     post: Post,
+    onSave: () -> Unit,
     onOpenTag: (Tag) -> Unit,
     onOpenQuery: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -67,7 +70,7 @@ fun PostDetails(
     ) {
         PostTitle(post)
         StatPills(post)
-        PostActions(post)
+        PostActions(post, onSave)
         post.tagsIn(TagCategory.Artist).forEach { artist ->
             ArtistCard(artist = artist, source = post.source, onClick = { onOpenTag(artist) })
         }
@@ -130,30 +133,38 @@ private fun StatPill(icon: ImageVector?, text: String, tint: Color) {
     }
 }
 
+private class PostAction(val icon: ImageVector, @StringRes val label: Int, val onClick: () -> Unit)
+
+private const val ACTIONS_PER_ROW = 2
+
 @Composable
-private fun PostActions(post: Post) {
+private fun PostActions(post: Post, onSave: () -> Unit) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        ActionButton(Icons.Rounded.OpenInBrowser, stringResource(R.string.open_in_browser), Modifier.weight(1f)) {
-            uriHandler.openUri(post.pageUrl)
-        }
-        ActionButton(Icons.Rounded.Share, stringResource(R.string.share), Modifier.weight(1f)) {
+    val actions = listOfNotNull(
+        PostAction(Icons.Rounded.Download, R.string.save, onSave),
+        PostAction(Icons.Rounded.Share, R.string.share) {
             ShareCompat.IntentBuilder(context).setType("text/plain").setText(post.pageUrl).startChooser()
-        }
+        },
+        PostAction(Icons.Rounded.OpenInBrowser, R.string.open_in_browser) { uriHandler.openUri(post.pageUrl) },
         post.source?.takeIf { it.startsWith("http") }?.let { source ->
-            ActionButton(Icons.Rounded.Link, stringResource(R.string.open_source), Modifier.weight(1f)) {
-                uriHandler.openUri(source)
+            PostAction(Icons.Rounded.Link, R.string.open_source) { uriHandler.openUri(source) }
+        },
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        actions.chunked(ACTIONS_PER_ROW).forEach { rowActions ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                rowActions.forEach { ActionButton(it, Modifier.weight(1f)) }
             }
         }
     }
 }
 
 @Composable
-private fun ActionButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, contentPadding = ButtonDefaults.ButtonWithIconContentPadding, modifier = modifier) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-        Text(label, modifier = Modifier.padding(start = ButtonDefaults.IconSpacing), maxLines = 1)
+private fun ActionButton(action: PostAction, modifier: Modifier = Modifier) {
+    FilledTonalButton(onClick = action.onClick, contentPadding = ButtonDefaults.ButtonWithIconContentPadding, modifier = modifier) {
+        Icon(action.icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Text(stringResource(action.label), modifier = Modifier.padding(start = ButtonDefaults.IconSpacing), maxLines = 1)
     }
 }
 

@@ -39,6 +39,7 @@ class FeedViewModel(
     private val mutableState = MutableStateFlow(FeedState(initialQuery))
     val state: StateFlow<FeedState> = mutableState.asStateFlow()
 
+    val booruId: String = booru.id
     val social: Social? = booru.social
     val signedIn: StateFlow<Boolean> = credentials
         .map { it != null }

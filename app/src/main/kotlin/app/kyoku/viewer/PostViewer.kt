@@ -4,16 +4,20 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -23,11 +27,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import app.kyoku.booru.Note
 import app.kyoku.booru.Post
@@ -36,11 +42,13 @@ import app.kyoku.feed.PostImageKey
 
 private const val PREFETCH_DISTANCE = 5
 private const val DISMISS_SHRINK = 0.2f
+private val ToolbarClearance = 76.dp
 
 @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun PostViewer(
     posts: List<Post>,
+    booruId: String,
     initialPage: Int,
     onPageChange: (Int) -> Unit,
     loadNotes: suspend (Post) -> List<Note>,
@@ -58,6 +66,10 @@ fun PostViewer(
     val dragState = rememberViewerDragState(onDismiss = onClose, onReveal = { detailsVisible = true })
     val currentPost = posts[pagerState.currentPage.coerceIn(posts.indices)]
     val currentOnPageChange by rememberUpdatedState(onPageChange)
+    val messages = rememberViewerMessages()
+    val savePost = rememberSavePost(booruId) { messages.show(it, inSheet = detailsVisible) }
+    val chromeShown = chromeVisible && !dragState.isDragging
+    val snackbarLift by animateDpAsState(if (chromeShown) ToolbarClearance else 0.dp)
 
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { currentOnPageChange(it) }
@@ -107,12 +119,20 @@ fun PostViewer(
             )
         }
         ViewerChrome(
-            visible = chromeVisible && !dragState.isDragging,
+            visible = chromeShown,
             post = currentPost,
             noteMode = noteMode,
             onNoteModeChange = { noteMode = noteMode.next() },
+            onSave = { savePost(currentPost) },
             onShowDetails = { detailsVisible = true },
             onBack = onClose,
+        )
+        SnackbarHost(
+            hostState = messages.viewerHost,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = snackbarLift),
         )
     }
 
@@ -121,17 +141,26 @@ fun PostViewer(
             onDismissRequest = { detailsVisible = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
-            PostDetails(
-                post = currentPost,
-                onOpenTag = {
-                    detailsVisible = false
-                    onOpenTag(it)
-                },
-                onOpenQuery = {
-                    detailsVisible = false
-                    onOpenQuery(it)
-                },
-            )
+            Box {
+                PostDetails(
+                    post = currentPost,
+                    onSave = { savePost(currentPost) },
+                    onOpenTag = {
+                        detailsVisible = false
+                        onOpenTag(it)
+                    },
+                    onOpenQuery = {
+                        detailsVisible = false
+                        onOpenQuery(it)
+                    },
+                )
+                SnackbarHost(
+                    hostState = messages.sheetHost,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding(),
+                )
+            }
         }
     }
 }

@@ -22,9 +22,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.FilledIconToggleButton
@@ -42,11 +42,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.app.ShareCompat
 import app.kyoku.R
 import app.kyoku.booru.Post
 import app.kyoku.booru.TagCategory
@@ -61,6 +59,7 @@ fun ViewerChrome(
     post: Post,
     noteMode: NoteMode,
     onNoteModeChange: () -> Unit,
+    onSave: () -> Unit,
     onShowDetails: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -83,6 +82,7 @@ fun ViewerChrome(
                 post = post,
                 noteMode = noteMode,
                 onNoteModeChange = onNoteModeChange,
+                onSave = onSave,
                 onShowDetails = onShowDetails,
             )
         }
@@ -126,9 +126,9 @@ private fun ViewerToolbar(
     post: Post,
     noteMode: NoteMode,
     onNoteModeChange: () -> Unit,
+    onSave: () -> Unit,
     onShowDetails: () -> Unit,
 ) {
-    val context = LocalContext.current
     val format = remember { CompactDecimalFormat.getInstance(Locale.getDefault(), CompactDecimalFormat.CompactStyle.SHORT) }
     Surface(
         shape = CircleShape,
@@ -168,8 +168,8 @@ private fun ViewerToolbar(
                     )
                 }
             }
-            IconButton(onClick = { ShareCompat.IntentBuilder(context).setType("text/plain").setText(post.pageUrl).startChooser() }) {
-                Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.share))
+            IconButton(onClick = onSave) {
+                Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.save))
             }
             IconButton(onClick = onShowDetails) {
                 Icon(Icons.Rounded.Info, contentDescription = stringResource(R.string.details))
