@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "Kyoku"
 
 include(":lib:http")
+include(":booru:api")
