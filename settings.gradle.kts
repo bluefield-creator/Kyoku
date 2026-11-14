@@ -16,5 +16,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "Kyoku"
 
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
 include(":lib:http")
 include(":booru:api")
+include(":booru:danbooru")
