@@ -19,12 +19,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
-import app.kyoku.BuildConfig
 import app.kyoku.R
 import app.kyoku.booru.Post
 
 private const val SAVE_FOLDER = "Kyoku"
-private const val USER_AGENT_HEADER = "User-Agent"
 
 @Suppress("DEPRECATION")
 private fun Context.enqueueDownload(booruId: String, post: Post) {
@@ -32,10 +30,10 @@ private fun Context.enqueueDownload(booruId: String, post: Post) {
     val request = DownloadManager.Request(post.originalUrl.toUri())
         .setTitle(fileName)
         .setMimeType(MimeTypeMap.getSingleton().getMimeTypeFromExtension(post.fileExtension.lowercase()))
-        .addRequestHeader(USER_AGENT_HEADER, "Kyoku/${BuildConfig.VERSION_NAME}")
         .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
         .setDestinationInExternalPublicDir(Environment.DIRECTORY_PICTURES, "$SAVE_FOLDER/$fileName")
-        .apply { allowScanningByMediaScanner() }
+    request.allowScanningByMediaScanner()
+    MediaHeaders.forEach { (name, value) -> request.addRequestHeader(name, value) }
     getSystemService(DownloadManager::class.java).enqueue(request)
 }
 
