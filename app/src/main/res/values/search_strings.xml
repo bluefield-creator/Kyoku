@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_recent">Recent</string>
+    <string name="search_saved">Saved</string>
+    <string name="search_clear_recent">Clear</string>
+    <string name="search_remove_recent">Remove %1$s from recent searches</string>
+    <string name="search_save">Save this search</string>
+    <string name="search_unsave">Remove from saved searches</string>
+</resources>
