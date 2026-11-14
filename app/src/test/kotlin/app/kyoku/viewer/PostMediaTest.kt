@@ -2,6 +2,7 @@ package app.kyoku.viewer
 
 import app.kyoku.booru.MediaKind
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -31,5 +32,16 @@ class PostMediaTest {
     @Test
     fun `a video kind is required even for a video extension`() {
         assertFalse(testPost(media = MediaKind.Image, fileExtension = "mp4").isPlayableVideo)
+    }
+
+    @Test
+    fun `animations show the original file`() {
+        assertEquals("original", testPost(media = MediaKind.Animation, fileExtension = "gif").viewerImageUrl)
+    }
+
+    @Test
+    fun `images and unplayable videos show the sample`() {
+        assertEquals("sample", testPost(media = MediaKind.Image).viewerImageUrl)
+        assertEquals("sample", testPost(media = MediaKind.Video, fileExtension = "zip").viewerImageUrl)
     }
 }

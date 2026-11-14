@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
@@ -36,6 +37,13 @@ fun ZoomablePostImage(
     val notes by produceState(emptyList(), post.id) {
         if (post.hasNotes) value = loadNotes(post)
     }
+    val context = LocalContext.current
+    val imageRequest = remember(post.viewerImageUrl, post.previewUrl) {
+        ImageRequest.Builder(context)
+            .data(post.viewerImageUrl)
+            .placeholderMemoryCacheKey(post.previewUrl)
+            .build()
+    }
     val zoomableState = rememberZoomableState(ZoomSpec(maxZoomFactor = MAX_ZOOM))
     LaunchedEffect(zoomableState, post.aspectRatio) {
         zoomableState.setContentLocation(
@@ -51,10 +59,7 @@ fun ZoomablePostImage(
     ) {
         Box(imageModifier.aspectRatio(post.aspectRatio)) {
             AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(post.sampleUrl)
-                    .placeholderMemoryCacheKey(post.previewUrl)
-                    .build(),
+                model = imageRequest,
                 contentDescription = null,
                 contentScale = ContentScale.FillBounds,
                 modifier = Modifier.fillMaxSize(),
