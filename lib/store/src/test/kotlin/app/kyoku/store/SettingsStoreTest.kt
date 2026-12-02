@@ -123,6 +123,67 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun `remembers display settings`() {
+        val display = DisplaySettings(
+            gridDensity = GridDensity.Large,
+            thumbnailQuality = ThumbnailQuality.High,
+            imageQuality = ImageQuality.Original,
+            autoplayVideos = false,
+            startMuted = false,
+        )
+
+        settings.setDisplay(display)
+
+        assertEquals(display, settings.display.value)
+        assertEquals(display, SettingsStore(preferences).display.value)
+    }
+
+    @Test
+    fun `an unknown stored quality reads as the default`() {
+        preferences.edit().putString(StoreKeys.IMAGE_QUALITY, "Ultra").apply()
+
+        assertEquals(ImageQuality.Balanced, SettingsStore(preferences).display.value.imageQuality)
+    }
+
+    @Test
+    fun `remembers custom sources`() {
+        val source = CustomSource("custom:booru.example", "Example", "https://booru.example/")
+
+        settings.addSource(source)
+
+        assertEquals(listOf(source), SettingsStore(preferences).customSources.value)
+    }
+
+    @Test
+    fun `removing the active source signs out and falls back to danbooru`() {
+        val source = CustomSource("custom:booru.example", "Example", "https://booru.example/")
+        settings.addSource(source)
+        settings.setBooru(source.id)
+        settings.signIn(source.id, Credentials("nene", "secret"))
+
+        settings.removeSource(source.id)
+
+        val reloaded = SettingsStore(preferences)
+        assertEquals("danbooru", reloaded.booruId.value)
+        assertNull(reloaded.credentials(source.id))
+        assertEquals(emptyList(), reloaded.customSources.value)
+    }
+
+    @Test
+    fun `remembers a cleaned blacklist`() {
+        settings.setBlacklist(listOf("  spider   insect ", "", "guro", "guro"))
+
+        assertEquals(listOf("spider insect", "guro"), SettingsStore(preferences).blacklist.value)
+    }
+
+    @Test
+    fun `remembers verified sites`() {
+        settings.verifySite("booru.example", VerifiedSite("Mozilla/5.0", 42))
+
+        assertEquals(mapOf("booru.example" to VerifiedSite("Mozilla/5.0", 42)), SettingsStore(preferences).verifiedSites.value)
+    }
+
+    @Test
     fun `writes asynchronously`() {
         settings.setBooru("gelbooru")
         settings.setRatings(setOf(Rating.General))
