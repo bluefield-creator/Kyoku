@@ -2,6 +2,9 @@
 <p align="center">
   <b>A lightweight, fast & native booru viewer.</b>
 </p>
+<p align="center">
+  <img src="https://cdn.usbx.net/kyoku/showcase.gif" alt="Kyoku showcase" width="320">
+</p>
 
 ## What is Kyoku?
 Kyoku is a light, fast and native app to navigate boorus such as Gelbooru or Danbooru.
