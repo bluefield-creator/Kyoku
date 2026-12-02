@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.ImageSearch
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -24,11 +25,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kyoku.R
+import app.kyoku.http.BotCheckException
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun FeedFooter(state: FeedState, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+fun FeedFooter(state: FeedState, onRetry: () -> Unit, onOpenSiteCheck: (String) -> Unit, modifier: Modifier = Modifier) {
     val isFirstPage = state.posts.isEmpty()
+    val error = state.error
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -37,11 +40,19 @@ fun FeedFooter(state: FeedState, onRetry: () -> Unit, modifier: Modifier = Modif
     ) {
         when {
             state.isLoading -> LoadingIndicator(Modifier.size(if (isFirstPage) 64.dp else 40.dp))
-            state.error != null && isFirstPage -> FeedMessage(
+            error is BotCheckException && isFirstPage -> FeedMessage(
+                icon = Icons.Rounded.VerifiedUser,
+                title = stringResource(R.string.site_check_title),
+                body = stringResource(R.string.site_check_body, error.url.host),
+                actionLabel = stringResource(R.string.site_check_open),
+                onAction = { onOpenSiteCheck(error.url.toString()) },
+            )
+            error != null && isFirstPage -> FeedMessage(
                 icon = Icons.Rounded.CloudOff,
                 title = stringResource(R.string.load_failed),
-                body = state.error.message,
-                onRetry = onRetry,
+                body = error.message,
+                actionLabel = stringResource(R.string.retry),
+                onAction = onRetry,
             )
             state.endReached && isFirstPage -> FeedMessage(
                 icon = Icons.Rounded.ImageSearch,
@@ -53,7 +64,13 @@ fun FeedFooter(state: FeedState, onRetry: () -> Unit, modifier: Modifier = Modif
 }
 
 @Composable
-private fun FeedMessage(icon: ImageVector, title: String, body: String?, onRetry: (() -> Unit)? = null) {
+private fun FeedMessage(
+    icon: ImageVector,
+    title: String,
+    body: String?,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -69,9 +86,9 @@ private fun FeedMessage(icon: ImageVector, title: String, body: String?, onRetry
                 textAlign = TextAlign.Center,
             )
         }
-        onRetry?.let {
-            FilledTonalButton(onClick = it, modifier = Modifier.padding(top = 8.dp)) {
-                Text(stringResource(R.string.retry))
+        if (actionLabel != null && onAction != null) {
+            FilledTonalButton(onClick = onAction, modifier = Modifier.padding(top = 8.dp)) {
+                Text(actionLabel)
             }
         }
     }

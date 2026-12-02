@@ -1,10 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_source">Source</string>
+    <string name="settings_add_site">Add a site</string>
+    <string name="add_site_title">Add a Danbooru site</string>
+    <string name="add_site_hint">Sites that run Danbooru work here. If a site checks visitors first, Kyoku asks you to pass that check once.</string>
+    <string name="add_site_address">Site address</string>
+    <string name="add_site_address_example">booru.example.com</string>
+    <string name="add_site_name">Name (optional)</string>
+    <string name="add_site_add">Add</string>
+    <string name="add_site_invalid">Enter a site address, such as booru.example.com.</string>
+    <string name="add_site_not_danbooru">This site does not answer like a Danbooru site. Check the address and try again.</string>
+    <string name="add_site_unreachable">Could not reach this site. Check the address and your connection, then try again.</string>
+    <string name="remove_site">Remove %1$s</string>
+    <string name="remove_site_title">Remove %1$s?</string>
+    <string name="remove_site_body">Kyoku signs you out of this site and removes it from your sources.</string>
+    <string name="remove">Remove</string>
+    <string name="cancel">Cancel</string>
 
     <string name="settings_content">Content</string>
     <string name="settings_content_hint">Choose which ratings feeds show.</string>
     <string name="settings_content_last">At least one rating has to stay on.</string>
+
+    <string name="settings_blacklist">Hidden tags</string>
+    <string name="blacklist_add">Hide a tag</string>
+    <string name="blacklist_remove">Stop hiding %1$s</string>
+    <string name="blacklist_hint">Posts with these tags never show. Put several tags in one entry to hide only posts that have all of them, and add -tag to keep posts that have that tag.</string>
+
+    <string name="settings_display">Display</string>
+    <string name="display_grid_size">Grid size</string>
+    <string name="display_grid_small">Small</string>
+    <string name="display_grid_medium">Medium</string>
+    <string name="display_grid_large">Large</string>
+    <string name="display_thumbnails">Thumbnails</string>
+    <string name="display_thumbnails_hint">High looks sharper on large grids and uses more data.</string>
+    <string name="display_full_view">Full view</string>
+    <string name="display_full_view_hint">Original loads full-resolution files, which are larger and slower.</string>
+    <string name="display_quality_standard">Standard</string>
+    <string name="display_quality_high">High</string>
+    <string name="display_quality_balanced">Balanced</string>
+    <string name="display_quality_original">Original</string>
+
+    <string name="settings_video">Video</string>
+    <string name="video_autoplay">Autoplay videos</string>
+    <string name="video_start_muted">Start muted</string>
 
     <string name="settings_account">Account</string>
     <string name="account_username">Username</string>

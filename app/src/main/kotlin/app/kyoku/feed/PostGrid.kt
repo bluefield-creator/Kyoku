@@ -39,10 +39,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.kyoku.R
 import app.kyoku.booru.MediaKind
 import app.kyoku.booru.Post
+import app.kyoku.store.GridDensity
+import app.kyoku.ui.LocalDisplaySettings
+import app.kyoku.viewer.thumbnailUrl
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import java.util.Locale
@@ -53,6 +57,13 @@ private const val MAX_ASPECT_RATIO = 2f
 private const val HEADER_KEY = "header"
 private const val FOOTER_KEY = "footer"
 private val BadgeBackground = Color.Black.copy(alpha = 0.55f)
+
+private val GridDensity.minCellWidth: Dp
+    get() = when (this) {
+        GridDensity.Compact -> 112.dp
+        GridDensity.Comfortable -> 160.dp
+        GridDensity.Large -> 240.dp
+    }
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -65,6 +76,7 @@ fun PostGrid(
     onPostClick: (Int) -> Unit,
     onNearEnd: () -> Unit,
     onRetry: () -> Unit,
+    onOpenSiteCheck: (String) -> Unit,
     modifier: Modifier = Modifier,
     header: (@Composable () -> Unit)? = null,
 ) {
@@ -80,8 +92,10 @@ fun PostGrid(
         if (nearEnd) onNearEnd()
     }
 
+    val display = LocalDisplaySettings.current
+
     LazyVerticalStaggeredGrid(
-        columns = StaggeredGridCells.Adaptive(160.dp),
+        columns = StaggeredGridCells.Adaptive(display.gridDensity.minCellWidth),
         state = gridState,
         contentPadding = contentPadding,
         verticalItemSpacing = 8.dp,
@@ -94,6 +108,7 @@ fun PostGrid(
         itemsIndexed(posts, key = { _, post -> post.id }, contentType = { _, _ -> Post::class }) { index, post ->
             PostThumbnail(
                 post = post,
+                imageUrl = post.thumbnailUrl(display.thumbnailQuality),
                 isHidden = post.id == hiddenPostId,
                 sharedTransitionScope = sharedTransitionScope,
                 onClick = { onPostClick(index) },
@@ -101,7 +116,7 @@ fun PostGrid(
             )
         }
         item(key = FOOTER_KEY, contentType = FOOTER_KEY, span = StaggeredGridItemSpan.FullLine) {
-            FeedFooter(state = state, onRetry = onRetry)
+            FeedFooter(state = state, onRetry = onRetry, onOpenSiteCheck = onOpenSiteCheck)
         }
     }
 }
@@ -110,6 +125,7 @@ fun PostGrid(
 @Composable
 private fun PostThumbnail(
     post: Post,
+    imageUrl: String,
     isHidden: Boolean,
     sharedTransitionScope: SharedTransitionScope,
     onClick: () -> Unit,
@@ -130,8 +146,8 @@ private fun PostThumbnail(
         ) {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
-                    .data(post.previewUrl)
-                    .memoryCacheKey(post.previewUrl)
+                    .data(imageUrl)
+                    .memoryCacheKey(imageUrl)
                     .build(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,

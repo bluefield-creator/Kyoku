@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kyoku.R
 import app.kyoku.booru.Tag
+import app.kyoku.http.BotCheckException
 import app.kyoku.viewer.PostViewer
 import kotlinx.coroutines.launch
 
@@ -44,6 +45,7 @@ fun PostFeed(
     gridState: LazyStaggeredGridState,
     onOpenTag: (Tag) -> Unit,
     onOpenQuery: (String) -> Unit,
+    onOpenSiteCheck: (String) -> Unit,
     topBar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     gridHeader: (@Composable () -> Unit)? = null,
@@ -67,12 +69,14 @@ fun PostFeed(
     }
 
     val pagingFailure = state.error?.takeIf { state.posts.isNotEmpty() }
+    val siteCheck = pagingFailure as? BotCheckException
     val failureMessage = pagingFailure?.let { it.message ?: stringResource(R.string.load_failed) }
-    val retryLabel = stringResource(R.string.retry)
+    val actionLabel = stringResource(if (siteCheck != null) R.string.site_check_open else R.string.retry)
     LaunchedEffect(failureMessage) {
         if (failureMessage == null) return@LaunchedEffect
-        val result = snackbarHostState.showSnackbar(failureMessage, retryLabel)
-        if (result == SnackbarResult.ActionPerformed) viewModel.loadMore()
+        val result = snackbarHostState.showSnackbar(failureMessage, actionLabel)
+        if (result != SnackbarResult.ActionPerformed) return@LaunchedEffect
+        if (siteCheck != null) onOpenSiteCheck(siteCheck.url.toString()) else viewModel.loadMore()
     }
 
     SharedTransitionLayout(modifier.fillMaxSize()) {
@@ -99,6 +103,7 @@ fun PostFeed(
                     },
                     onNearEnd = viewModel::loadMore,
                     onRetry = viewModel::loadMore,
+                    onOpenSiteCheck = onOpenSiteCheck,
                     header = gridHeader,
                 )
             }
@@ -116,7 +121,7 @@ fun PostFeed(
             ) {
                 PostViewer(
                     posts = state.posts,
-                    booruId = viewModel.booruId,
+                    booruId = viewModel.sourceId,
                     social = viewModel.socialController,
                     initialPage = viewerPage,
                     onPageChange = { viewerPage = it },

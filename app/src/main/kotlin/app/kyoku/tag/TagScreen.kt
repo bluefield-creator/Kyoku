@@ -42,6 +42,7 @@ fun TagScreen(
     onBack: () -> Unit,
     onOpenTag: (Tag) -> Unit,
     onOpenQuery: (String) -> Unit,
+    onOpenSiteCheck: (String) -> Unit,
 ) {
     val feed by feedViewModel.state.collectAsStateWithLifecycle()
     val profile by tagViewModel.profile.collectAsStateWithLifecycle()
@@ -54,6 +55,7 @@ fun TagScreen(
         gridState = gridState,
         onOpenTag = onOpenTag,
         onOpenQuery = onOpenQuery,
+        onOpenSiteCheck = onOpenSiteCheck,
         topBar = { TagTopBar(title = profile.tag.displayName, showTitle = heroScrolledAway, onBack = onBack) },
         gridHeader = {
             TagHeader(

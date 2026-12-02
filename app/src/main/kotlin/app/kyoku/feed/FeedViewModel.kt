@@ -10,6 +10,8 @@ import app.kyoku.booru.PostOrder
 import app.kyoku.booru.PostQuery
 import app.kyoku.booru.Rating
 import app.kyoku.booru.Social
+import app.kyoku.http.BotCheckException
+import app.kyoku.store.VerifiedSite
 import app.kyoku.viewer.SocialController
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,11 +38,13 @@ class FeedViewModel(
     initialQuery: PostQuery,
     ratings: StateFlow<Set<Rating>>,
     credentials: StateFlow<Credentials?>,
+    verifiedSites: StateFlow<Map<String, VerifiedSite>>,
+    blacklist: StateFlow<List<String>>,
+    val sourceId: String = booru.id,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(FeedState(initialQuery))
     val state: StateFlow<FeedState> = mutableState.asStateFlow()
 
-    val booruId: String = booru.id
     val social: Social? = booru.social
     val signedIn: StateFlow<Boolean> = credentials
         .map { it != null }
@@ -50,11 +54,21 @@ class FeedViewModel(
     private val notesByPost = mutableMapOf<Long, List<Note>>()
     private var nextPage = 1
     private var loadJob: Job? = null
+    private var hidden = Blacklist(blacklist.value)
 
     init {
         loadMore()
         viewModelScope.launch {
+            blacklist.drop(1).collect {
+                hidden = Blacklist(it)
+                reload(state.value.query)
+            }
+        }
+        viewModelScope.launch {
             ratings.drop(1).collect { reload(state.value.query.copy(ratings = it)) }
+        }
+        viewModelScope.launch {
+            verifiedSites.drop(1).collect { if (state.value.error is BotCheckException) loadMore() }
         }
     }
 
@@ -71,14 +85,16 @@ class FeedViewModel(
         loadJob = viewModelScope.launch {
             try {
                 val page = booru.posts(current.query, nextPage)
+                val visible = page.filterNot(hidden::hides)
                 nextPage++
                 mutableState.update {
                     it.copy(
-                        posts = (it.posts + page).distinctBy(Post::id),
+                        posts = (it.posts + visible).distinctBy(Post::id),
                         isLoading = false,
                         endReached = page.isEmpty(),
                     )
                 }
+                if (visible.isEmpty() && page.isNotEmpty()) loadMore()
             } catch (error: IOException) {
                 mutableState.update { it.copy(isLoading = false, error = error) }
             }

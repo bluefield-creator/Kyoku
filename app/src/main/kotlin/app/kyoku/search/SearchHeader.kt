@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
@@ -63,6 +64,7 @@ fun SearchHeader(
     onOrderChange: (PostOrder) -> Unit,
     onBack: (() -> Unit)?,
     onOpenSettings: (() -> Unit)?,
+    onOpenFavorites: (() -> Unit)?,
     booruName: String,
     modifier: Modifier = Modifier,
 ) {
@@ -138,6 +140,11 @@ fun SearchHeader(
                     onToggle = onToggleBookmark,
                     modifier = Modifier.padding(start = 8.dp),
                 )
+            }
+            if (onOpenFavorites != null) {
+                FilledTonalIconButton(onClick = onOpenFavorites, modifier = Modifier.padding(start = 8.dp)) {
+                    Icon(Icons.Rounded.PhotoLibrary, contentDescription = stringResource(R.string.local_favorites))
+                }
             }
             if (onOpenSettings != null) {
                 FilledTonalIconButton(onClick = onOpenSettings, modifier = Modifier.padding(start = 8.dp)) {

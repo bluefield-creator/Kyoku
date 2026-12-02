@@ -29,11 +29,18 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kyoku.R
 import app.kyoku.booru.Booru
+import app.kyoku.store.CustomSource
 import app.kyoku.store.SettingsStore
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(boorus: List<Booru>, settings: SettingsStore, onBack: () -> Unit) {
+fun SettingsScreen(
+    boorus: List<Booru>,
+    settings: SettingsStore,
+    probeSource: suspend (CustomSource) -> Unit,
+    onCheckSource: (url: String, source: CustomSource) -> Unit,
+    onBack: () -> Unit,
+) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val background = MaterialTheme.colorScheme.background
     Scaffold(
@@ -52,14 +59,28 @@ fun SettingsScreen(boorus: List<Booru>, settings: SettingsStore, onBack: () -> U
             )
         },
     ) { padding ->
-        SettingsContent(boorus = boorus, settings = settings, contentPadding = padding)
+        SettingsContent(
+            boorus = boorus,
+            settings = settings,
+            probeSource = probeSource,
+            onCheckSource = onCheckSource,
+            contentPadding = padding,
+        )
     }
 }
 
 @Composable
-private fun SettingsContent(boorus: List<Booru>, settings: SettingsStore, contentPadding: PaddingValues) {
+private fun SettingsContent(
+    boorus: List<Booru>,
+    settings: SettingsStore,
+    probeSource: suspend (CustomSource) -> Unit,
+    onCheckSource: (url: String, source: CustomSource) -> Unit,
+    contentPadding: PaddingValues,
+) {
     val booruId by settings.booruId.collectAsStateWithLifecycle()
     val ratings by settings.ratings.collectAsStateWithLifecycle()
+    val display by settings.display.collectAsStateWithLifecycle()
+    val blacklist by settings.blacklist.collectAsStateWithLifecycle()
     val booru = boorus.firstOrNull { it.id == booruId } ?: boorus.first()
     val credentials by remember(booru.id) { settings.credentialsFlow(booru.id) }.collectAsStateWithLifecycle()
 
@@ -73,8 +94,22 @@ private fun SettingsContent(boorus: List<Booru>, settings: SettingsStore, conten
             .padding(contentPadding)
             .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
     ) {
-        SourceSection(boorus = boorus, selectedId = booruId, onSelect = settings::setBooru)
+        SourceSection(
+            boorus = boorus,
+            selectedId = booruId,
+            onSelect = settings::setBooru,
+            probeSource = probeSource,
+            onAddSource = {
+                settings.addSource(it)
+                settings.setBooru(it.id)
+            },
+            onCheckSource = onCheckSource,
+            onRemoveSource = settings::removeSource,
+        )
         RatingSection(selected = ratings, onChange = settings::setRatings)
+        BlacklistSection(entries = blacklist, onChange = settings::setBlacklist)
+        DisplaySection(display = display, onChange = settings::setDisplay)
+        VideoSection(display = display, onChange = settings::setDisplay)
         AccountSection(
             booru = booru,
             credentials = credentials,

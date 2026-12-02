@@ -26,6 +26,8 @@ fun SearchScreen(
     onOpenTag: (Tag) -> Unit,
     onOpenQuery: (String) -> Unit,
     onOpenSettings: (() -> Unit)?,
+    onOpenFavorites: (() -> Unit)?,
+    onOpenSiteCheck: (String) -> Unit,
     booruName: String,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -55,6 +57,7 @@ fun SearchScreen(
             gridState = gridState,
             onOpenTag = onOpenTag,
             onOpenQuery = onOpenQuery,
+            onOpenSiteCheck = onOpenSiteCheck,
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             topBar = {
                 SearchHeader(
@@ -71,6 +74,7 @@ fun SearchScreen(
                     },
                     onBack = onBack,
                     onOpenSettings = onOpenSettings,
+                    onOpenFavorites = onOpenFavorites,
                     booruName = booruName,
                 )
             },
