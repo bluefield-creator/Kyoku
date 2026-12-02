@@ -1,6 +1,8 @@
 package app.kyoku.viewer
 
 import app.kyoku.booru.MediaKind
+import app.kyoku.store.ImageQuality
+import app.kyoku.store.ThumbnailQuality
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -36,12 +38,25 @@ class PostMediaTest {
 
     @Test
     fun `animations show the original file`() {
-        assertEquals("original", testPost(media = MediaKind.Animation, fileExtension = "gif").viewerImageUrl)
+        assertEquals("original", testPost(media = MediaKind.Animation, fileExtension = "gif").viewerImageUrl(ImageQuality.Balanced))
     }
 
     @Test
     fun `images and unplayable videos show the sample`() {
-        assertEquals("sample", testPost(media = MediaKind.Image).viewerImageUrl)
-        assertEquals("sample", testPost(media = MediaKind.Video, fileExtension = "zip").viewerImageUrl)
+        assertEquals("sample", testPost(media = MediaKind.Image).viewerImageUrl(ImageQuality.Balanced))
+        assertEquals("sample", testPost(media = MediaKind.Video, fileExtension = "zip").viewerImageUrl(ImageQuality.Balanced))
+    }
+
+    @Test
+    fun `original quality shows original images but keeps video stills`() {
+        assertEquals("original", testPost(media = MediaKind.Image).viewerImageUrl(ImageQuality.Original))
+        assertEquals("sample", testPost(media = MediaKind.Video, fileExtension = "zip").viewerImageUrl(ImageQuality.Original))
+    }
+
+    @Test
+    fun `high thumbnails use the sample except for animations`() {
+        assertEquals("sample", testPost(media = MediaKind.Image).thumbnailUrl(ThumbnailQuality.High))
+        assertEquals("preview", testPost(media = MediaKind.Animation, fileExtension = "gif").thumbnailUrl(ThumbnailQuality.High))
+        assertEquals("preview", testPost(media = MediaKind.Image).thumbnailUrl(ThumbnailQuality.Standard))
     }
 }

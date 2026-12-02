@@ -27,13 +27,14 @@ private const val SAVE_FOLDER = "Kyoku"
 @Suppress("DEPRECATION")
 private fun Context.enqueueDownload(booruId: String, post: Post) {
     val fileName = savedFileName(booruId, post)
-    val request = DownloadManager.Request(post.originalUrl.toUri())
+    val uri = post.originalUrl.toUri()
+    val request = DownloadManager.Request(uri)
         .setTitle(fileName)
         .setMimeType(MimeTypeMap.getSingleton().getMimeTypeFromExtension(post.fileExtension.lowercase()))
         .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
         .setDestinationInExternalPublicDir(Environment.DIRECTORY_PICTURES, "$SAVE_FOLDER/$fileName")
     request.allowScanningByMediaScanner()
-    MediaHeaders.forEach { (name, value) -> request.addRequestHeader(name, value) }
+    mediaHeaders(uri.host.orEmpty()).forEach { (name, value) -> request.addRequestHeader(name, value) }
     getSystemService(DownloadManager::class.java).enqueue(request)
 }
 

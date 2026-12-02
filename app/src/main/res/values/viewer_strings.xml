@@ -5,6 +5,13 @@
     <string name="storage_permission_denied">Allow storage access to save images</string>
     <string name="mute">Mute</string>
     <string name="unmute">Unmute</string>
+    <string name="local_favorite_add">Add to local favourites</string>
+    <string name="local_favorite_remove">Remove from local favourites</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="load_percent">%1$d%%</string>
+    <string name="video_failed">Could not play this video. Check your connection and try again.</string>
+    <string name="image_failed">Could not load this image. Check your connection and try again.</string>
     <string name="favorite">Favorite</string>
     <string name="upvote">Upvote</string>
     <string name="downvote">Downvote</string>

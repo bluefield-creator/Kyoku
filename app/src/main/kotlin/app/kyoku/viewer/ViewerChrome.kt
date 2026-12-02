@@ -2,6 +2,7 @@ package app.kyoku.viewer
 
 import android.icu.text.CompactDecimalFormat
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -24,6 +25,8 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.material.icons.rounded.LibraryAddCheck
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Info
@@ -33,6 +36,7 @@ import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,8 +57,8 @@ import app.kyoku.booru.TagCategory
 import app.kyoku.booru.Vote
 import java.util.Locale
 
-private val ChromeContent = Color.White
-private val ToolbarColor = Color(0xFF16171D).copy(alpha = 0.88f)
+internal val ChromeContent = Color.White
+internal val ToolbarColor = Color(0xFF16171D).copy(alpha = 0.88f)
 
 @Composable
 fun ViewerChrome(
@@ -68,6 +72,9 @@ fun ViewerChrome(
     onSave: () -> Unit,
     onShowDetails: () -> Unit,
     onBack: () -> Unit,
+    bookmarked: Boolean,
+    onToggleBookmark: () -> Unit,
+    videoControls: (@Composable () -> Unit)? = null,
 ) {
     Box(Modifier.fillMaxSize()) {
         AnimatedVisibility(
@@ -91,12 +98,20 @@ fun ViewerChrome(
             exit = fadeOut() + slideOutVertically { it / 2 },
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
-            ViewerToolbar(
-                post = post,
-                social = social,
-                onSave = onSave,
-                onShowDetails = onShowDetails,
-            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                videoControls?.invoke()
+                ViewerToolbar(
+                    post = post,
+                    social = social,
+                    bookmarked = bookmarked,
+                    onToggleBookmark = onToggleBookmark,
+                    onSave = onSave,
+                    onShowDetails = onShowDetails,
+                )
+            }
         }
     }
 }
@@ -168,6 +183,8 @@ private fun ViewerTopBar(
 private fun ViewerToolbar(
     post: Post,
     social: SocialActions?,
+    bookmarked: Boolean,
+    onToggleBookmark: () -> Unit,
     onSave: () -> Unit,
     onShowDetails: () -> Unit,
 ) {
@@ -209,6 +226,15 @@ private fun ViewerToolbar(
                     .padding(horizontal = 6.dp)
                     .height(24.dp),
             )
+            IconToggleButton(checked = bookmarked, onCheckedChange = { onToggleBookmark() }) {
+                Crossfade(bookmarked) { saved ->
+                    Icon(
+                        imageVector = if (saved) Icons.Rounded.LibraryAddCheck else Icons.Rounded.LibraryAdd,
+                        contentDescription = stringResource(if (saved) R.string.local_favorite_remove else R.string.local_favorite_add),
+                        tint = if (saved) MaterialTheme.colorScheme.primary else ChromeContent,
+                    )
+                }
+            }
             IconButton(onClick = onSave) {
                 Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.save))
             }
