@@ -22,12 +22,16 @@ class Danbooru(
     httpClient: OkHttpClient,
     credentials: () -> Credentials? = { null },
     private val baseUrl: HttpUrl = DEFAULT_URL.toHttpUrl(),
+    override val id: String = "danbooru",
+    override val name: String = "Danbooru",
 ) : Booru {
     private val api = DanbooruApi(httpClient, credentials, baseUrl)
 
-    override val id = "danbooru"
-    override val name = "Danbooru"
     override val social: Social = DanbooruSocial(api)
+
+    suspend fun probe() {
+        api.get("posts.json", ListSerializer(DanbooruPost.serializer()), "limit" to "1")
+    }
 
     override suspend fun suggestTags(prefix: String): List<TagSuggestion> = api.suggestTags(prefix)
 
