@@ -3,7 +3,10 @@
   <b>A lightweight, fast & native booru viewer.</b>
 </p>
 <p align="center">
-  <img src="https://cdn.usbx.net/kyoku/showcase.gif" alt="Kyoku showcase" width="320">
+  <img src=".github/screenshots/feed.webp" alt="Feed" width="24%">
+  <img src=".github/screenshots/viewer.webp" alt="Post viewer" width="24%">
+  <img src=".github/screenshots/search.webp" alt="Tag search" width="24%">
+  <img src=".github/screenshots/settings.webp" alt="Settings" width="24%">
 </p>
 
 ## What is Kyoku?
