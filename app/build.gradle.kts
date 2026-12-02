@@ -53,6 +53,7 @@ android {
 dependencies {
     implementation(projects.booru.danbooru)
     implementation(projects.booru.gelbooru)
+    implementation(projects.lib.http)
     implementation(projects.lib.store)
 
     implementation(libs.androidx.activity.compose)
@@ -75,6 +76,11 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.coil.gif)
     implementation(libs.telephoto.zoomable)
+    implementation(libs.telephoto.zoomable.image.coil3)
+    implementation(libs.glide.gifdecoder)
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.datasource.okhttp)
+    implementation(libs.media3.ui.compose)
 
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.kotlinx.coroutines.test)
