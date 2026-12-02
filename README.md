@@ -9,6 +9,8 @@
   <img src=".github/screenshots/settings.webp" alt="Settings" width="24%">
 </p>
 
+https://github.com/user-attachments/assets/37382484-4c4e-4b27-97f4-19a3b600fa2e
+
 ## What is Kyoku?
 Kyoku is a light, fast and native app to navigate boorus such as Gelbooru or Danbooru.
 
